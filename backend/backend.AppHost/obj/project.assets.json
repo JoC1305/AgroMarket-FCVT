@@ -3992,20 +3992,20 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ASUS I7\\.nuget\\packages\\": {}
+    "C:\\Users\\vielk\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.AppHost\\backend.AppHost.csproj",
+      "projectUniqueName": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.AppHost\\backend.AppHost.csproj",
       "projectName": "backend.AppHost",
-      "projectPath": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.AppHost\\backend.AppHost.csproj",
-      "packagesPath": "C:\\Users\\ASUS I7\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.AppHost\\obj\\",
+      "projectPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.AppHost\\backend.AppHost.csproj",
+      "packagesPath": "C:\\Users\\vielk\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.AppHost\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\NuGet.Config",
-        "C:\\Users\\ASUS I7\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\NuGet.Config",
+        "C:\\Users\\vielk\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"

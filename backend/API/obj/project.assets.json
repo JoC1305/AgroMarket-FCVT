@@ -1087,20 +1087,20 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ASUS I7\\.nuget\\packages\\": {}
+    "C:\\Users\\vielk\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "c:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\Api\\Api.csproj",
+      "projectUniqueName": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\API\\Api.csproj",
       "projectName": "Api",
-      "projectPath": "c:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\Api\\Api.csproj",
-      "packagesPath": "C:\\Users\\ASUS I7\\.nuget\\packages\\",
-      "outputPath": "c:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\Api\\obj\\",
+      "projectPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\API\\Api.csproj",
+      "packagesPath": "C:\\Users\\vielk\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\API\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "c:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\NuGet.Config",
-        "C:\\Users\\ASUS I7\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\NuGet.Config",
+        "C:\\Users\\vielk\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -1112,11 +1112,11 @@
         "net10.0": {
           "targetAlias": "net10.0",
           "projectReferences": {
-            "c:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\Aplicacion\\Aplicacion.csproj": {
-              "projectPath": "c:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\Aplicacion\\Aplicacion.csproj"
+            "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\Aplicacion\\Aplicacion.csproj": {
+              "projectPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\Aplicacion\\Aplicacion.csproj"
             },
-            "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj": {
-              "projectPath": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj"
+            "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj": {
+              "projectPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj"
             }
           }
         }

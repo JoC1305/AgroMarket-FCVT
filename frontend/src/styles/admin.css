@@ -950,6 +950,22 @@ meter::-webkit-meter-optimum-value {
   border-left-color: #59646f;
 }
 
+.metric-card-verde {
+  border-left-color: #0b5a3d;
+}
+
+.metric-card-azul {
+  border-left-color: #0b5a3d;
+}
+
+.metric-card-amarillo {
+  border-left-color: #9b5c05;
+}
+
+.metric-card-gris {
+  border-left-color: #59646f;
+}
+
 .metric-icon {
   width: 34px;
   height: 34px;
@@ -1605,14 +1621,15 @@ meter::-webkit-meter-optimum-value {
 
 .panel-filtros {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr));
+  gap: 16px;
   margin-bottom: 24px;
   padding: 18px;
   background: #ffffff;
   border: 1px solid #dfe4eb;
   border-radius: 8px;
   box-shadow: 0 16px 35px rgba(25, 45, 36, 0.07);
+  align-items: end;
 }
 
 .campo-filtro {
@@ -1622,6 +1639,69 @@ meter::-webkit-meter-optimum-value {
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
+}
+
+.search-field {
+  grid-column: span 1;
+}
+
+.period-filter-field {
+  display: grid;
+  gap: 12px;
+}
+
+.period-filter-field label {
+  display: grid;
+  gap: 8px;
+  color: #3e4b45;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.period-filter-field select,
+.period-filter-field input {
+  min-height: 42px;
+  width: 100%;
+  border: 1px solid #d7dde5;
+  border-radius: 8px;
+  background: #f9fbfc;
+  color: #16231e;
+  font: inherit;
+  font-size: 14px;
+  padding: 0 12px;
+}
+
+.panel-filtros-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: end;
+  grid-column: span 1;
+}
+
+.panel-filtros-actions .sales-export {
+  min-height: 42px;
+  margin: 0;
+}
+
+.panel-filtros-actions button {
+  min-width: 120px;
+}
+
+@media (max-width: 1180px) {
+  .panel-filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .panel-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-filtros-actions {
+    justify-content: stretch;
+  }
 }
 
 .campo-filtro select,
@@ -1687,6 +1767,28 @@ meter::-webkit-meter-optimum-value {
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
+}
+
+@media (max-width: 1180px) {
+  .panel-filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .panel-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-filtros-actions {
+    justify-content: stretch;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-field {
+    grid-column: span 1;
+  }
 }
 
 .estado-credito.al-dia {

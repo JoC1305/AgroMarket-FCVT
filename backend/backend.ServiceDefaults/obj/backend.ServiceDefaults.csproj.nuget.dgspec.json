@@ -1,21 +1,21 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj": {}
+    "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj": {
+    "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj",
+        "projectUniqueName": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj",
         "projectName": "backend.ServiceDefaults",
-        "projectPath": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj",
-        "packagesPath": "C:\\Users\\ASUS I7\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\backend.ServiceDefaults\\obj\\",
+        "projectPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.ServiceDefaults\\backend.ServiceDefaults.csproj",
+        "packagesPath": "C:\\Users\\vielk\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\backend.ServiceDefaults\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\NuGet.Config",
-          "C:\\Users\\ASUS I7\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\vielk\\OneDrive - ULEAM\\Escritorio\\ULEAM -ing. soft\\Quinto Semestre\\AgroMarket-FCVT\\backend\\NuGet.Config",
+          "C:\\Users\\vielk\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net10.0"

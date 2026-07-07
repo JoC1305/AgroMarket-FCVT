@@ -9,6 +9,7 @@ import AdminInventario from './pages_admin/Inventario'
 import AdminVentas from './pages_admin/Ventas'
 import HistorialDeVentas from './pages_vendedor/HistorialDeVentas'
 import EscanearProducto from './pages_vendedor/EscanearProducto'
+import SellerInventario from './pages_vendedor/Inventario'
 import SellerHome from './pages_vendedor/home'
 import './App.css'
 
@@ -179,6 +180,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/ventas" replace />} />
         <Route path="/ventas" element={<HistorialDeVentas />} />
+        <Route path="/productos" element={<SellerInventario />} />
         <Route path="/logout" element={<Logout onLogout={() => setSession(null)} />} />
         <Route path="/escanear" element={<EscanearProducto />} />
         <Route path="*" element={<SellerHome />} />

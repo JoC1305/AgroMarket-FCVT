@@ -39,6 +39,8 @@ function Sidebar({
           <img src={logo} alt={`Logo de ${brandName}`} />
           <div className="logo-text">
             <strong>{brandName}</strong>
+            <span>{userName}</span>
+            <span>{userDetail}</span>
           </div>
         </div>
 
@@ -53,14 +55,6 @@ function Sidebar({
       </div>
 
       <div className="seller-footer">
-        <div className="seller-profile" aria-label="Vendedor activo">
-          <span className="avatar">{userName.charAt(0)}</span>
-          <div>
-            <strong>{userName}</strong>
-            <span>{userDetail}</span>
-          </div>
-        </div>
-
         <NavLink className="seller-logout" to="/logout">
           <Icon name="logout" />
           Cerrar sesion

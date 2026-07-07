@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import AdminHeader from '../components/AdminHeader'
 import AdminSidebar from '../components/AdminSidebar'
 import Icon from '../components/Icon'
+import PeriodFilter, { type DateFilter } from '../components/PeriodFilter'
 import clientesData from '../mocks/clientes.json'
 import creditosData from '../mocks/creditos.json'
 import productosData from '../mocks/productos.json'
@@ -18,7 +19,7 @@ type Credito = {
 }
 
 type FiltroEstado = 'todos' | Credito['estado']
-type FiltroPeriodo = 'todos' | 'dia' | 'semana' | 'mes' | 'anio' | 'rango'
+type FiltroPeriodo = DateFilter
 type OrdenPor = 'nombre-asc' | 'nombre-desc' | 'monto-asc' | 'monto-desc' | 'saldo-asc' | 'saldo-desc'
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
@@ -33,7 +34,21 @@ const ventas = ventasData
 const clientById = new Map(clientes.map((client) => [client.id, client]))
 const productById = new Map(productos.map((product) => [product.id, product]))
 const saleById = new Map(ventas.map((sale) => [sale.id, sale]))
-const fechaReferencia = new Date(Math.max(...creditos.map((credit) => new Date(`${credit.fechaVencimiento}T00:00:00`).getTime())))
+
+const normalizeCreditStatus = (estado: string): Credito['estado'] => {
+  const raw = estado.toLowerCase()
+  if (raw.includes('vencido')) return 'vencido'
+  if (raw.includes('proximo') || raw.includes('próximo') || raw.includes('pendiente a vencer')) return 'proximo'
+  if (raw.includes('pagado')) return 'pagado'
+  return 'pendiente'
+}
+
+const creditosNormalizados = creditos.map((credit) => ({
+  ...credit,
+  estado: normalizeCreditStatus(credit.estado),
+}))
+
+const fechaReferencia = new Date(Math.max(...creditosNormalizados.map((credit) => new Date(`${credit.fechaVencimiento}T00:00:00`).getTime())))
 
 const convertirFecha = (valor: string) => {
   const [dia, mes, anio] = valor.split('/').map(Number)
@@ -58,33 +73,28 @@ const getCreditProducts = (saleId: string | null) => {
 
 const resumenCreditos = [
   {
-    etiqueta: 'Total creditos activos',
-    valor: String(creditos.filter((credit) => credit.saldoPendiente > 0).length),
+    etiqueta: 'Creditos abiertos',
+    valor: currencyFormatter.format(creditosNormalizados.reduce((total, credit) => total + credit.montoTotal, 0)),
+    detail: `${creditosNormalizados.filter((credit) => credit.saldoPendiente > 0).length} creditos activos`,
     color: 'verde',
     icono: 'credits' as const,
   },
   {
-    etiqueta: 'Monto total financiado',
-    valor: currencyFormatter.format(creditos.reduce((total, credit) => total + credit.montoTotal, 0)),
-    color: 'azul',
-    icono: 'trend' as const,
-  },
-  {
     etiqueta: 'Creditos proximos a vencer',
-    valor: String(creditos.filter((credit) => credit.estado === 'proximo').length),
+    valor: String(creditosNormalizados.filter((credit) => credit.estado === 'proximo').length),
     color: 'amarillo',
     icono: 'alerts' as const,
   },
   {
     etiqueta: 'Creditos vencidos',
-    valor: String(creditos.filter((credit) => credit.estado === 'vencido').length),
+    valor: String(creditosNormalizados.filter((credit) => credit.estado === 'vencido').length),
     color: 'coral',
     icono: 'alerts' as const,
   },
   {
     etiqueta: 'Pagado este mes',
     valor: currencyFormatter.format(
-      creditos.reduce(
+      creditosNormalizados.reduce(
         (total, credit) =>
           total + credit.pagos.filter((payment) => isReferenceMonth(payment.fecha)).reduce((sum, payment) => sum + payment.monto, 0),
         0,
@@ -95,120 +105,100 @@ const resumenCreditos = [
   },
 ]
 
-const movimientosCreditos: Credito[] = creditos.map((credit) => ({
+const movimientosCreditos: Credito[] = creditosNormalizados.map((credit) => ({
   id: credit.id,
   cliente: clientById.get(credit.clienteId)?.nombre ?? credit.clienteId,
   productos: getCreditProducts(credit.ventaId),
   montoTotal: currencyFormatter.format(credit.montoTotal),
   saldo: currencyFormatter.format(credit.saldoPendiente),
   vencimiento: credit.fechaVencimiento.split('-').reverse().join('/'),
-  estado: credit.estado as Credito['estado'],
+  estado: credit.estado,
 }))
 
 const obtenerEstadoLabel = (estado: Credito['estado']) => {
   if (estado === 'pagado') return 'Pagado'
   if (estado === 'vencido') return 'Vencido'
-  if (estado === 'proximo') return 'Proximo a vencer'
+  if (estado === 'proximo') return 'Próximo a vencer'
   return 'Pendiente'
 }
 
-const aplicarFiltroPeriodo = (fecha: Date, periodo: FiltroPeriodo) => {
-  if (periodo === 'todos') return true
+const aplicarFiltroPeriodo = (fecha: Date, periodo: FiltroPeriodo, desde: string, hasta: string) => {
+  if (periodo === 'dia') {
+    const referencia = new Date(`${desde}T00:00:00`)
+    return fecha.toDateString() === referencia.toDateString()
+  }
 
-  const diferencia = fechaReferencia.getTime() - fecha.getTime()
-  const dias = Math.round(diferencia / (1000 * 60 * 60 * 24))
+  if (periodo === 'semana') {
+    const referencia = new Date(`${desde}T00:00:00`)
+    const diaSemana = referencia.getDay()
+    const inicioSemana = new Date(referencia)
+    inicioSemana.setDate(referencia.getDate() - (diaSemana === 0 ? 6 : diaSemana - 1))
+    const finSemana = new Date(inicioSemana)
+    finSemana.setDate(inicioSemana.getDate() + 6)
+    return fecha >= inicioSemana && fecha <= finSemana
+  }
 
-  if (periodo === 'dia') return fecha.toDateString() === fechaReferencia.toDateString()
-  if (periodo === 'semana') return dias >= 0 && dias <= 7
-  if (periodo === 'mes') return fecha.getMonth() === fechaReferencia.getMonth() && fecha.getFullYear() === fechaReferencia.getFullYear()
-  if (periodo === 'anio') return fecha.getFullYear() === fechaReferencia.getFullYear()
+  if (periodo === 'mes') {
+    const referencia = new Date(`${desde}T00:00:00`)
+    return fecha.getMonth() === referencia.getMonth() && fecha.getFullYear() === referencia.getFullYear()
+  }
+
+  if (periodo === 'anio') {
+    const referencia = new Date(`${desde}T00:00:00`)
+    return fecha.getFullYear() === referencia.getFullYear()
+  }
+
+  if (periodo === 'rango') {
+    const inicio = new Date(`${desde}T00:00:00`)
+    const fin = new Date(`${hasta}T23:59:59`)
+    return fecha >= inicio && fecha <= fin
+  }
 
   return true
+}
+
+function getCurrentDateString() {
+  return new Date().toISOString().slice(0, 10)
 }
 
 function Credito() {
   const [busqueda, setBusqueda] = useState('')
   const [estadoFiltro, setEstadoFiltro] = useState<FiltroEstado>('todos')
-  const [periodoFiltro, setPeriodoFiltro] = useState<FiltroPeriodo>('todos')
+  const [periodoFiltro, setPeriodoFiltro] = useState<FiltroPeriodo>('mes')
   const [ordenPor, setOrdenPor] = useState<OrdenPor>('nombre-asc')
-  const [desde, setDesde] = useState('2026-06-01')
-  const [hasta, setHasta] = useState('2026-06-30')
-  const [montoMinimo, setMontoMinimo] = useState('')
-  const [montoMaximo, setMontoMaximo] = useState('')
-  const [filtrosAplicados, setFiltrosAplicados] = useState({
-    busqueda: '',
-    estadoFiltro: 'todos' as FiltroEstado,
-    periodoFiltro: 'todos' as FiltroPeriodo,
-    ordenPor: 'nombre-asc' as OrdenPor,
-    desde: '2026-06-01',
-    hasta: '2026-06-30',
-    montoMinimo: '',
-    montoMaximo: '',
-  })
-
-  const aplicarFiltros = () => {
-    setFiltrosAplicados({
-      busqueda,
-      estadoFiltro,
-      periodoFiltro,
-      ordenPor,
-      desde,
-      hasta,
-      montoMinimo,
-      montoMaximo,
-    })
-  }
+  const [desde, setDesde] = useState(getCurrentDateString())
+  const [hasta, setHasta] = useState(getCurrentDateString())
 
   const limpiarFiltros = () => {
     setBusqueda('')
     setEstadoFiltro('todos')
-    setPeriodoFiltro('todos')
+    setPeriodoFiltro('mes')
     setOrdenPor('nombre-asc')
-    setDesde('2026-06-01')
-    setHasta('2026-06-30')
-    setMontoMinimo('')
-    setMontoMaximo('')
-    setFiltrosAplicados({
-      busqueda: '',
-      estadoFiltro: 'todos',
-      periodoFiltro: 'todos',
-      ordenPor: 'nombre-asc',
-      desde: '2026-06-01',
-      hasta: '2026-06-30',
-      montoMinimo: '',
-      montoMaximo: '',
-    })
+    setDesde(getCurrentDateString())
+    setHasta(getCurrentDateString())
   }
 
   const creditosFiltrados = useMemo(() => {
     return movimientosCreditos
       .filter((credito) => {
-        const texto = `${credito.id} ${credito.cliente} ${credito.productos}`.toLowerCase()
-        const coincideBusqueda = !filtrosAplicados.busqueda || texto.includes(filtrosAplicados.busqueda.toLowerCase())
-        const coincideEstado = filtrosAplicados.estadoFiltro === 'todos' || credito.estado === filtrosAplicados.estadoFiltro
+        const texto = `${credito.id} ${credito.cliente}`.toLowerCase()
+        const coincideBusqueda = !busqueda || texto.includes(busqueda.toLowerCase())
+        const coincideEstado = estadoFiltro === 'todos' || credito.estado === estadoFiltro
         const fechaCredito = convertirFecha(credito.vencimiento)
-        const coincidePeriodo = aplicarFiltroPeriodo(fechaCredito, filtrosAplicados.periodoFiltro)
-        const coincideRango =
-          filtrosAplicados.periodoFiltro !== 'rango' ||
-          ((!filtrosAplicados.desde || fechaCredito >= new Date(`${filtrosAplicados.desde}T00:00:00`)) &&
-            (!filtrosAplicados.hasta || fechaCredito <= new Date(`${filtrosAplicados.hasta}T23:59:59`)))
-        const montoCredito = convertirMoneda(credito.montoTotal)
-        const min = filtrosAplicados.montoMinimo ? Number(filtrosAplicados.montoMinimo) : undefined
-        const max = filtrosAplicados.montoMaximo ? Number(filtrosAplicados.montoMaximo) : undefined
-        const coincideMonto = (min === undefined || montoCredito >= min) && (max === undefined || montoCredito <= max)
+        const coincidePeriodo = aplicarFiltroPeriodo(fechaCredito, periodoFiltro, desde, hasta)
 
-        return coincideBusqueda && coincideEstado && coincidePeriodo && coincideRango && coincideMonto
+        return coincideBusqueda && coincideEstado && coincidePeriodo
       })
       .sort((a, b) => {
-        if (filtrosAplicados.ordenPor === 'nombre-asc') return a.cliente.localeCompare(b.cliente)
-        if (filtrosAplicados.ordenPor === 'nombre-desc') return b.cliente.localeCompare(a.cliente)
-        if (filtrosAplicados.ordenPor === 'monto-asc') return convertirMoneda(a.montoTotal) - convertirMoneda(b.montoTotal)
-        if (filtrosAplicados.ordenPor === 'monto-desc') return convertirMoneda(b.montoTotal) - convertirMoneda(a.montoTotal)
-        if (filtrosAplicados.ordenPor === 'saldo-asc') return convertirMoneda(a.saldo) - convertirMoneda(b.saldo)
-        if (filtrosAplicados.ordenPor === 'saldo-desc') return convertirMoneda(b.saldo) - convertirMoneda(a.saldo)
+        if (ordenPor === 'nombre-asc') return a.cliente.localeCompare(b.cliente)
+        if (ordenPor === 'nombre-desc') return b.cliente.localeCompare(a.cliente)
+        if (ordenPor === 'monto-asc') return convertirMoneda(a.montoTotal) - convertirMoneda(b.montoTotal)
+        if (ordenPor === 'monto-desc') return convertirMoneda(b.montoTotal) - convertirMoneda(a.montoTotal)
+        if (ordenPor === 'saldo-asc') return convertirMoneda(a.saldo) - convertirMoneda(b.saldo)
+        if (ordenPor === 'saldo-desc') return convertirMoneda(b.saldo) - convertirMoneda(a.saldo)
         return 0
       })
-  }, [filtrosAplicados])
+  }, [busqueda, estadoFiltro, periodoFiltro, desde, hasta, ordenPor])
 
   return (
     <main className="admin-shell pantalla-creditos" id="creditos">
@@ -225,58 +215,50 @@ function Credito() {
             </div>
           </div>
 
-          <section className="tarjetas-resumen" aria-label="Resumen de creditos">
+          <section className="metric-grid" aria-label="Resumen de creditos">
             {resumenCreditos.map((resumen) => (
-              <article className={`tarjeta-resumen tarjeta-resumen--${resumen.color}`} key={resumen.etiqueta}>
-                <div className="tarjeta-resumen-icon" aria-hidden="true">
+              <article className={`metric-card metric-card-${resumen.color}`} key={resumen.etiqueta}>
+                <div className="metric-icon" aria-hidden="true">
                   <Icon name={resumen.icono} />
                 </div>
                 <span>{resumen.etiqueta}</span>
                 <strong>{resumen.valor}</strong>
+                {resumen.detail ? <small>{resumen.detail}</small> : null}
               </article>
             ))}
           </section>
 
-          <section className="buscador-admin" aria-label="Buscador de creditos">
-            <label className="admin-search">
-              <span className="eyebrow">Buscar</span>
+          <section className="panel-filtros" aria-label="Filtros de creditos">
+            <label className="campo-filtro search-field">
+              Buscar por ID o cliente
               <input
                 type="search"
                 value={busqueda}
                 onChange={(event) => setBusqueda(event.target.value)}
-                placeholder="Buscar por cliente, factura o ID..."
-                aria-label="Buscar por cliente, factura o ID"
+                placeholder="ID o cliente"
+                aria-label="Buscar por ID o cliente"
               />
             </label>
-            <button className="secondary-action-button" type="button" onClick={aplicarFiltros}>
-              Filtrar
-            </button>
-            <button className="sales-export" type="button" onClick={limpiarFiltros}>
-              Limpiar
-            </button>
-          </section>
 
-          <section className="panel-filtros" aria-label="Filtros de creditos">
+            <div className="campo-filtro period-filter-field">
+              <PeriodFilter
+                dateFilter={periodoFiltro}
+                fromDate={desde}
+                toDate={hasta}
+                onDateFilterChange={(value) => setPeriodoFiltro(value)}
+                onFromDateChange={(value) => setDesde(value)}
+                onToDateChange={(value) => setHasta(value)}
+              />
+            </div>
+
             <label className="campo-filtro">
               Estado
               <select value={estadoFiltro} onChange={(event) => setEstadoFiltro(event.target.value as FiltroEstado)}>
                 <option value="todos">Todos</option>
-                <option value="pagado">Pagado</option>
                 <option value="pendiente">Pendiente</option>
                 <option value="vencido">Vencido</option>
-                <option value="proximo">Proximo a vencer</option>
-              </select>
-            </label>
-
-            <label className="campo-filtro">
-              Periodo
-              <select value={periodoFiltro} onChange={(event) => setPeriodoFiltro(event.target.value as FiltroPeriodo)}>
-                <option value="todos">Todos</option>
-                <option value="dia">Dia</option>
-                <option value="semana">Semana</option>
-                <option value="mes">Mes</option>
-                <option value="anio">Anio</option>
-                <option value="rango">Rango</option>
+                <option value="pagado">Pagado</option>
+                <option value="proximo">Próximo a vencer</option>
               </select>
             </label>
 
@@ -292,25 +274,11 @@ function Credito() {
               </select>
             </label>
 
-            <label className="campo-filtro">
-              Desde
-              <input type="date" value={desde} onChange={(event) => setDesde(event.target.value)} disabled={periodoFiltro !== 'rango'} />
-            </label>
-
-            <label className="campo-filtro">
-              Hasta
-              <input type="date" value={hasta} onChange={(event) => setHasta(event.target.value)} disabled={periodoFiltro !== 'rango'} />
-            </label>
-
-            <label className="campo-filtro">
-              Monto minimo
-              <input type="number" min="0" value={montoMinimo} onChange={(event) => setMontoMinimo(event.target.value)} />
-            </label>
-
-            <label className="campo-filtro">
-              Monto maximo
-              <input type="number" min="0" value={montoMaximo} onChange={(event) => setMontoMaximo(event.target.value)} />
-            </label>
+            <div className="panel-filtros-actions">
+              <button className="sales-export" type="button" onClick={limpiarFiltros}>
+                Limpiar
+              </button>
+            </div>
           </section>
 
           <section className="seccion-movimientos" aria-label="Ultimos movimientos de creditos">

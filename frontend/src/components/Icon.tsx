@@ -8,6 +8,9 @@ export type IconName =
   | 'alerts'
   | 'shopping'
   | 'scan'
+  | 'search'
+  | 'download'
+  | 'product'
   | 'plus'
   | 'bell'
   | 'settings'
@@ -72,6 +75,26 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M7 4H5a1 1 0 0 0-1 1v2M17 4h2a1 1 0 0 1 1 1v2M7 20H5a1 1 0 0 1-1-1v-2M17 20h2a1 1 0 0 0 1-1v-2" />
       <path d="M8 12h8" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10" cy="10" r="6" />
+      <path d="M15 15l4 4" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M12 3v9" />
+      <path d="M8 11l4 4 4-4" />
+      <path d="M4 18h16" />
+    </>
+  ),
+  product: (
+    <>
+      <path d="M5 8 12 4l7 4v10l-7 4-7-4V8Z" />
+      <path d="M5 8v10l7 4 7-4V8" />
+      <path d="M12 4v16" />
     </>
   ),
   plus: (
@@ -139,7 +162,7 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M8 12h11" />
     </>
   ),
-    credits: (
+  credits: (
     <>
       <rect x="4" y="5" width="16" height="14" rx="2" />
       <path d="M7 9h10" />
@@ -147,7 +170,7 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M15 14h1" />
     </>
     ),
-    providers: (
+  providers: (
     <>
       <path d="M3 17h18" />
       <path d="M5 17V8h10v9" />
