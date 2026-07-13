@@ -8,6 +8,10 @@ public class Categoria
 
     public string Descripcion { get; private set; } = string.Empty;
 
+    private Categoria()
+    {
+    }
+
     private Categoria(string nombre, string? descripcion)
     {
         Id = Guid.NewGuid();

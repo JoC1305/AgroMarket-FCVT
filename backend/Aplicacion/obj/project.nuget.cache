@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "9la7ToKN60g=",
+  "dgSpecHash": "Mp41AHGRUFM=",
   "success": true,
   "projectFilePath": "C:\\Users\\ASUS I7\\Desktop\\Agromarket-FCVT\\backend\\Aplicacion\\Aplicacion.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\ASUS I7\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.0\\microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg.sha512"
+  ],
   "logs": []
 }

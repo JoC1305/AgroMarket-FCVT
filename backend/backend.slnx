@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Api/Api.csproj" />
+  <Project Path="Aplicacion.Tests/Aplicacion.Tests.csproj" />
   <Project Path="Aplicacion/Aplicacion.csproj" />
   <Project Path="backend.AppHost/backend.AppHost.csproj" />
   <Project Path="backend.ServiceDefaults/backend.ServiceDefaults.csproj" />

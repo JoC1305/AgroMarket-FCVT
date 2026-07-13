@@ -1,7 +1,12 @@
+using Dominio.Comun;
+using Dominio.Eventos;
+
 namespace Dominio.Entidades.Ventas;
 
 public class Venta
 {
+    private readonly List<IDomainEvent> eventosDominio = new();
+
     public Guid Id { get; private set; }
 
     public DateTime Fecha { get; private set; }
@@ -15,6 +20,8 @@ public class Venta
     public Guid UsuarioId { get; private set; }
 
     public ICollection<DetalleVenta> Detalles { get; private set; } = new List<DetalleVenta>();
+
+    public IReadOnlyCollection<IDomainEvent> EventosDominio => eventosDominio.AsReadOnly();
 
     private Venta(Guid usuarioId, MetodoPago metodoPago, bool? esCredito, DateTime fecha)
     {
@@ -52,5 +59,20 @@ public class Venta
         var detalle = DetalleVenta.Crear(Id, productoId, cantidad, precioUnitario);
         Detalles.Add(detalle);
         Total += detalle.Subtotal;
+    }
+
+    public void RegistrarEventoVentaRegistrada()
+    {
+        if (Detalles.Count == 0)
+        {
+            throw new InvalidOperationException("La venta debe tener al menos un detalle.");
+        }
+
+        eventosDominio.Add(new VentaRegistrada(Id, UsuarioId, Total));
+    }
+
+    public void LimpiarEventosDominio()
+    {
+        eventosDominio.Clear();
     }
 }

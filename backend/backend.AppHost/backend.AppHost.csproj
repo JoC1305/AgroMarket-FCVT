@@ -1,9 +1,7 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.4.5">
   <ItemGroup>
-    <ProjectReference Include="..\Api\Api.csproj" />
-  </ItemGroup>
-  <ItemGroup>
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.4.6" />
+    <ProjectReference Include="..\API\Api.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
