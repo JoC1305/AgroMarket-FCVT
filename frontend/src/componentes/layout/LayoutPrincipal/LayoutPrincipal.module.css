@@ -1,0 +1,31 @@
+/* LayoutPrincipal: contenedor raíz de la app autenticada
+   grid de dos columnas: sidebar fijo | área principal scrollable */
+
+.contenedor {
+  display: grid;
+  grid-template-columns: var(--ancho-sidebar) 1fr;
+  min-height: 100svh;
+  background-color: var(--color-fondo-app);
+}
+
+.principal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* evita desbordamiento en contexto flex/grid */
+  overflow: hidden;
+}
+
+.contenido {
+  flex: 1;
+  padding: clamp(1rem, 2.8%, 2rem);
+  overflow-y: auto;
+}
+
+/* -----------------------------------------------------------
+   Tablet (≤ 768px): sidebar se oculta, layout de columna única
+   ----------------------------------------------------------- */
+@media (max-width: 768px) {
+  .contenedor {
+    grid-template-columns: 1fr;
+  }
+}

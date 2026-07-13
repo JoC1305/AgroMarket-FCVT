@@ -1,0 +1,196 @@
+/* Header: barra superior de la aplicación */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2%;
+  padding: 0 clamp(14px, 2.8%, 28px);
+  min-height: 62px;
+  background-color: var(--color-fondo-cabecera);
+  border-bottom: 1px solid var(--color-borde-header);
+  flex-shrink: 0;
+}
+
+/* --- Buscador (lado izquierdo) --- */
+.izquierda {
+  flex: 0 1 38%;
+  min-width: 0;
+}
+
+.buscador {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde-input);
+  border-radius: var(--radio-md);
+  color: var(--color-acento-primario);
+  box-sizing: border-box;
+}
+
+.buscador input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-texto-principal);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.buscador input::placeholder {
+  color: var(--color-texto-suave);
+}
+
+/* --- Acciones (lado derecho) --- */
+.derecha {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 12px);
+  flex: 0 1 58%;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* Botón escanear — exclusivo del Vendedor */
+.botonEscanear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 clamp(10px, 1.5vw, 16px);
+  background-color: var(--color-acento-fondo);
+  border: 1px solid #a8d5a2;
+  border-radius: var(--radio-md);
+  color: var(--color-acento-primario);
+  font-size: clamp(0.7rem, 0.9vw, 0.8rem);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transicion);
+}
+
+.botonEscanear:hover {
+  background-color: #d4ecd4;
+}
+
+/* Botones de ícono: notificaciones, configuración */
+.botonIcono {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radio-md);
+  background: transparent;
+  color: var(--color-acento-primario);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transicion);
+}
+
+.botonIcono:hover {
+  background-color: var(--color-acento-fondo-claro);
+}
+
+.botonIcono:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* --- Perfil de usuario --- */
+.separador {
+  width: 1px;
+  height: 28px;
+  background-color: var(--color-borde-header);
+  flex-shrink: 0;
+}
+
+.perfil {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 0.8vw, 12px);
+  flex-shrink: 0;
+}
+
+.infoUsuario {
+  display: grid;
+  text-align: right;
+}
+
+.nombreUsuario {
+  font-size: clamp(0.75rem, 0.9vw, 0.875rem);
+  font-weight: 700;
+  color: var(--color-texto-principal);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: clamp(80px, 10vw, 140px);
+}
+
+.rolUsuario {
+  font-size: 0.7rem;
+  color: var(--color-texto-suave);
+  font-weight: 600;
+}
+
+.avatarInicial {
+  width: clamp(30px, 2.5vw, 36px);
+  height: clamp(30px, 2.5vw, 36px);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-md);
+  background-color: var(--color-acento-primario);
+  border: 2px solid #d5ddd8;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* -----------------------------------------------------------
+   Tablet (≤ 768px): header apilado en dos filas
+   ----------------------------------------------------------- */
+@media (max-width: 768px) {
+  .header {
+    flex-wrap: wrap;
+    align-items: stretch;
+    min-height: auto;
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .izquierda {
+    flex: 1 1 100%;
+    order: 2;
+  }
+
+  .derecha {
+    flex: 1 1 100%;
+    order: 1;
+    justify-content: space-between;
+  }
+
+  .infoUsuario {
+    text-align: left;
+  }
+}
+
+/* -----------------------------------------------------------
+   Móvil (≤ 480px): ocultamos la info textual del perfil
+   ----------------------------------------------------------- */
+@media (max-width: 480px) {
+  .infoUsuario {
+    display: none;
+  }
+
+  .botonEscanear span {
+    display: none; /* solo ícono en móvil */
+  }
+}

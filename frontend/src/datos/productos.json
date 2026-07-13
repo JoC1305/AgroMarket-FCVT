@@ -1,0 +1,80 @@
+[
+  {
+    "id": "prod-001",
+    "codigoBarras": "7700001000011",
+    "nombre": "Papitas Lays",
+    "precioCompra": 0.50,
+    "precioVenta": 1.00,
+    "descripcion": "Papitas de sal",
+    "stock": 120,
+    "stockMinimo": 20,
+    "activo": true,
+    "fechaCreacion": "2025-01-10T00:00:00Z",
+    "idCategoria": "cat-002"
+  },
+  {
+    "id": "prod-002",
+    "codigoBarras": "7700001000028",
+    "nombre": "Galleta de chocolate",
+    "precioCompra": 1.00,
+    "precioVenta": 2.50,
+    "descripcion": "Galletas de chispas de chocolate",
+    "stock": 8,
+    "stockMinimo": 15,
+    "activo": true,
+    "fechaCreacion": "2025-01-15T00:00:00Z",
+    "idCategoria": "cat-004"
+  },
+  {
+    "id": "prod-003",
+    "codigoBarras": "7700001000035",
+    "nombre": "Agua",
+    "precioCompra": 0.20,
+    "precioVenta": 0.50,
+    "descripcion": "Bebida Hidratante",
+    "stock": 45,
+    "stockMinimo": 10,
+    "activo": true,
+    "fechaCreacion": "2025-02-01T00:00:00Z",
+    "idCategoria": "cat-001"
+  },
+  {
+    "id": "prod-004",
+    "codigoBarras": "7700001000042",
+    "nombre": "Polaca",
+    "precioCompra": 0.20,
+    "precioVenta": 0.50,
+    "descripcion": "Avena polaca pequeña",
+    "stock": 3,
+    "stockMinimo": 10,
+    "activo": true,
+    "fechaCreacion": "2025-02-10T00:00:00Z",
+    "idCategoria": "cat-005"
+  },
+  {
+    "id": "prod-005",
+    "codigoBarras": "7700001000059",
+    "nombre": "Limon",
+    "precioCompra": 0.02,
+    "precioVenta": 0.10,
+    "descripcion": "producto traido desde la finca Uleam",
+    "stock": 30,
+    "stockMinimo": 5,
+    "activo": true,
+    "fechaCreacion": "2025-03-01T00:00:00Z",
+    "idCategoria": "cat-003"
+  },
+  {
+    "id": "prod-006",
+    "codigoBarras": "7700001000066",
+    "nombre": "Gatorade",
+    "precioCompra": 0.20,
+    "precioVenta": 0.75,
+    "descripcion": "Bebida Hidratante",
+    "stock": 0,
+    "stockMinimo": 8,
+    "activo": false,
+    "fechaCreacion": "2025-03-15T00:00:00Z",
+    "idCategoria": "cat-001"
+  }
+]

@@ -1,0 +1,66 @@
+.contenedor {
+  width: 100%;
+  overflow-x: auto;           /* scroll horizontal en pantallas pequeñas */
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.tabla {
+  width: 100%;
+  min-width: 600px;           /* evita que las columnas colapsen demasiado */
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.encabezado {
+  padding: 0 18px;
+  min-height: 52px;
+  background-color: #f1f4f8;
+  color: #34433c;
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color-borde);
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.fila {
+  border-bottom: 1px solid var(--color-borde-tabla);
+  transition: background-color 0.1s;
+}
+
+.fila:last-child {
+  border-bottom: none;
+}
+
+.fila:nth-child(odd) {
+  background-color: #fafbfb;
+}
+
+.fila:hover {
+  background-color: var(--color-acento-fondo-claro);
+}
+
+.celda {
+  padding: 13px 18px;
+  color: var(--color-texto-principal);
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.vacio {
+  padding: clamp(32px, 5vh, 48px) 16px;
+  text-align: center;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+/* Alineaciones */
+.izquierda { text-align: left;   }
+.centro    { text-align: center; }
+.derecha   { text-align: right;  }

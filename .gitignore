@@ -1,0 +1,25 @@
+# Build / output directories
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Dd]ist/
+node_modules/
+
+# IDE / Editor configuration files
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env*.local
+
+# Logs
+*.log

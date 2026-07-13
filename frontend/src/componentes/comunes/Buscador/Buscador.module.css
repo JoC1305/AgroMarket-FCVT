@@ -1,0 +1,70 @@
+.contenedor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.icono {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  color: var(--color-acento-primario);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 36px 0 38px;
+  border: 1px solid var(--color-borde-input);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-fondo-suave);
+  color: var(--color-texto-principal);
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color var(--transicion), background-color var(--transicion);
+  box-sizing: border-box;
+
+  /* Quitar estilos nativos del type="search" */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input::placeholder {
+  color: var(--color-texto-suave);
+}
+
+.input:focus {
+  border-color: var(--color-acento-primario);
+  background-color: var(--color-fondo-blanco);
+}
+
+/* Ocultar botón nativo de limpiar en Chrome/Safari */
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.botonLimpiar {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  border-radius: var(--radio-sm);
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  font-size: 0.7rem;
+  transition: color var(--transicion), background-color var(--transicion);
+}
+
+.botonLimpiar:hover {
+  color: var(--color-texto-principal);
+  background-color: var(--color-borde-tabla);
+}

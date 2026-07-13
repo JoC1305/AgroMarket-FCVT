@@ -1,0 +1,929 @@
+/* ==========================================================
+   Página
+========================================================== */
+
+.pagina {
+  display: grid;
+  gap: clamp(18px, 2.8%, 26px);
+}
+
+/* ==========================================================
+   Encabezado
+========================================================== */
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--color-texto-secundario);
+  font-size: .72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.encabezado h1 {
+  margin: 0;
+  color: #07140f;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+.accionesEncabezado {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================
+   Botones
+========================================================== */
+
+.botonPrimario,
+.botonSecundario,
+.botonPeligro {
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 0 20px;
+
+  border-radius: var(--radio-sm);
+
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 900;
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--transicion),
+    border-color var(--transicion),
+    color var(--transicion);
+
+}
+
+.botonPrimario {
+
+  border: none;
+
+  background: var(--color-acento-primario);
+
+  color: white;
+
+}
+
+.botonPrimario:hover:not(:disabled) {
+
+  background: var(--color-acento-hover);
+
+}
+
+.botonSecundario {
+
+  border: 1px solid var(--color-borde-input);
+
+  background: white;
+
+  color: var(--color-acento-primario);
+
+}
+
+.botonSecundario:hover:not(:disabled) {
+
+  background: var(--color-acento-fondo-claro);
+
+}
+
+.botonPeligro {
+
+  border: none;
+
+  background: var(--color-error);
+
+  color: white;
+
+}
+
+.botonPeligro:hover:not(:disabled) {
+
+  filter: brightness(.95);
+
+}
+
+.botonPrimario:disabled,
+.botonSecundario:disabled,
+.botonPeligro:disabled {
+
+  opacity: .55;
+  cursor: not-allowed;
+
+}
+
+/* ==========================================================
+   Tarjetas métricas
+========================================================== */
+
+.grillametrica {
+
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0,1fr));
+
+  gap: 18px;
+
+}
+
+.tarjeta {
+
+  position: relative;
+
+  display: grid;
+
+  gap: 8px;
+
+  padding: 22px;
+
+  background: white;
+
+  border: 1px solid var(--color-borde);
+
+  border-left-width: 5px;
+
+  border-radius: var(--radio-sm);
+
+  box-shadow: var(--sombra-tarjeta);
+
+}
+
+.tarjeta span {
+
+  font-size: .82rem;
+
+  font-weight: 900;
+
+  text-transform: uppercase;
+
+  color: #24322d;
+
+}
+
+.tarjeta p {
+
+  margin: 0;
+
+  font-size: clamp(1.8rem,2.6vw,2.4rem);
+
+  font-weight: 900;
+
+  color: #07140f;
+
+}
+
+.tarjetaVerde {
+
+  border-left-color: var(--color-acento-primario);
+
+}
+
+.tarjetaTeal {
+
+  border-left-color: #0d7c72;
+
+}
+
+.tarjetaCoral {
+
+  border-left-color: #f26b5b;
+
+}
+
+.iconoTarjeta {
+
+  position: absolute;
+
+  top: 18px;
+
+  right: 18px;
+
+  width: 62px;
+
+  height: 62px;
+
+  border-radius: var(--radio-sm);
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+}
+
+.iconoVerde {
+
+  background: rgba(0,108,74,.10);
+
+  color: var(--color-acento-primario);
+
+}
+
+.iconoTeal {
+
+  background: rgba(13,124,114,.12);
+
+  color: #0d7c72;
+
+}
+
+.iconoCoral {
+
+  background: rgba(242,107,91,.14);
+
+  color: #d84a3d;
+
+}
+
+/* ==========================================================
+   Toolbar
+========================================================== */
+
+.toolbar {
+
+  display: grid;
+
+  grid-template-columns:
+      minmax(240px,2fr)
+      minmax(240px,1.3fr)
+      minmax(190px,1fr);
+
+  gap: 16px;
+
+  padding: 18px 22px;
+
+  background: white;
+
+  border: 1px solid var(--color-borde);
+
+  border-radius: var(--radio-sm);
+
+  box-shadow: var(--sombra-tarjeta);
+
+}
+
+.campoFiltro {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+}
+
+.campoFiltro span {
+
+  font-size: .75rem;
+
+  font-weight: 900;
+
+  color: #33423c;
+
+  text-transform: uppercase;
+
+}
+
+.campoFiltro input,
+.campoFiltro select {
+
+  width: 100%;
+
+  min-height: 42px;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--color-borde-input);
+
+  border-radius: var(--radio-sm);
+
+  background: var(--color-fondo-suave);
+
+  color: var(--color-texto-principal);
+
+  font: inherit;
+
+  font-size: .9rem;
+
+  transition:
+      border-color var(--transicion),
+      box-shadow var(--transicion);
+
+}
+
+.campoFiltro input:focus,
+.campoFiltro select:focus {
+
+  outline: none;
+
+  border-color: var(--color-acento-primario);
+
+  background: white;
+
+  box-shadow: 0 0 0 2px rgba(0,61,40,.08);
+
+}
+
+.campoFiltro select {
+
+  appearance: none;
+
+  padding-right: 34px;
+
+  background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath fill='%23607168' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+
+  background-position: right 10px center;
+
+}
+
+/* ==========================================================
+   Tabla
+========================================================== */
+
+.panelTabla {
+
+  background: white;
+
+  border: 1px solid var(--color-borde);
+
+  border-radius: var(--radio-sm);
+
+  box-shadow: var(--sombra-tarjeta);
+
+  overflow: hidden;
+
+}
+
+.tablaScroll {
+
+  overflow-x: auto;
+
+  overflow-y: hidden;
+
+  background: white;
+
+}
+
+.tablaInterna{
+
+    min-width:1600px;
+    width:max-content;
+    background:white;
+
+}
+
+/* ==========================================================
+   Encabezado de tabla
+========================================================== */
+
+.filaEncabezado {
+
+  display: grid;
+
+  grid-template-columns:
+
+      minmax(220px,2fr)
+      minmax(180px,1.6fr)
+      minmax(90px,.8fr)
+      minmax(130px,1fr)
+      minmax(120px,.9fr)
+      minmax(130px,1fr)
+      minmax(150px,1fr)
+      minmax(140px,1fr)
+      minmax(140px,1fr)
+      minmax(120px,.8fr);
+
+  gap: 16px;
+
+  align-items: center;
+
+  padding: 18px 22px;
+
+  background: #eef2f7;
+
+  border-bottom: 1px solid var(--color-borde);
+
+  font-size: .78rem;
+
+  font-weight: 900;
+
+  text-transform: uppercase;
+
+  color: #33423c;
+
+}
+/* ==========================================================
+   Grupos de compras
+========================================================== */
+
+.grupoCompra {
+
+  border-top: 2px solid var(--color-borde-tabla, #e2e8f0);
+
+}
+
+.grupoCompra:first-of-type {
+
+  border-top: none;
+
+}
+
+/* =========================================================
+   Filas
+========================================================== */
+
+.filaDetalle {
+
+  display: grid;
+
+  grid-template-columns:
+      minmax(220px,2fr)
+      minmax(180px,1.6fr)
+      minmax(90px,.8fr)
+      minmax(130px,1fr)
+      minmax(120px,.9fr)
+      minmax(130px,1fr)
+      minmax(150px,1fr)
+      minmax(140px,1fr)
+      minmax(140px,1fr)
+      minmax(120px,.8fr);
+
+  gap: 16px;
+
+  align-items: center;
+
+  padding: 0 22px;
+
+  background: white;
+
+  transition:
+      background-color var(--transicion);
+
+}
+
+/* Primera fila del grupo — padding superior normal */
+.filaPrimera {
+  padding-top: 10px;
+  min-height: 44px;
+}
+
+/* Filas adicionales — compactas, sin separación visual */
+.filaSecundaria {
+  min-height: 34px;
+  padding-top: 3px;
+  padding-bottom: 0;
+}
+
+.filaUltima {
+  padding-bottom: 10px;
+}
+
+/* Hover sobre el GRUPO completo, igual que ventas */
+.grupoCompra:hover .filaDetalle {
+  background-color: var(--color-acento-fondo-claro, rgba(0,108,74,.04));
+}
+
+
+/* ==========================================================
+   Celdas
+========================================================== */
+
+.nombreProducto {
+
+  font-weight: 700;
+
+  color: #07140f;
+
+  line-height: 1.35;
+
+}
+
+.celdaVacia {
+
+  color: transparent;
+
+  user-select: none;
+
+}
+
+.centro {
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  text-align: center;
+
+}
+
+.derecha {
+
+  text-align: right;
+
+}
+
+.fecha {
+
+  color: var(--color-texto-secundario);
+
+  font-size: .84rem;
+
+}
+
+/* ==========================================================
+   Estado
+========================================================== */
+
+.badge {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 110px;
+
+  padding: 6px 14px;
+
+  border-radius: 999px;
+
+  font-size: .75rem;
+
+  font-weight: 800;
+
+  text-transform: uppercase;
+
+}
+
+.badgePendiente {
+
+  background: #fff7df;
+
+  color: #9b6b00;
+
+}
+
+.badgeEntregado {
+
+  background: #e7f7ef;
+
+  color: #18794e;
+
+}
+
+.badgeCancelado {
+
+  background: #fdeceb;
+
+  color: #c2473e;
+
+}
+
+/* ==========================================================
+   Selector de estado
+========================================================== */
+
+.selectorEstado {
+
+  min-width: 130px;
+
+  padding: 7px 30px 7px 12px;
+
+  border: none;
+
+  border-radius: 999px;
+
+  font: inherit;
+
+  font-size: .75rem;
+
+  font-weight: 800;
+
+  text-align: center;
+
+  appearance: none;
+
+  cursor: pointer;
+
+  outline: none;
+
+  background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11'%3E%3Cpath fill='%23607168' d='M5.5 8L1 3h9z'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+
+  background-position: right 10px center;
+
+}
+
+.selectorEstado:focus {
+
+  box-shadow: 0 0 0 2px rgba(0,61,40,.10);
+
+}
+
+/* ==========================================================
+   Acciones
+========================================================== */
+
+.acciones {
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 8px;
+
+}
+
+.botonAccion {
+
+  width: 36px;
+
+  height: 36px;
+
+  display: inline-flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  border: none;
+
+  border-radius: var(--radio-sm);
+
+  background: transparent;
+
+  color: var(--color-acento-primario);
+
+  cursor: pointer;
+
+  transition:
+      background-color var(--transicion),
+      color var(--transicion);
+
+}
+
+.botonAccion:hover {
+
+  background: rgba(0,108,74,.08);
+
+}
+
+.botonEliminar {
+
+  color: var(--color-error);
+
+}
+
+.botonEliminar:hover {
+
+  background: rgba(194,71,62,.10);
+
+}
+
+/* ==========================================================
+   Estado vacío
+========================================================== */
+
+.vacio {
+
+  padding: 50px 20px;
+
+  text-align: center;
+
+  color: var(--color-texto-secundario);
+
+  font-size: .92rem;
+
+}
+
+/* ==========================================================
+   Scroll
+========================================================== */
+
+.tablaScroll::-webkit-scrollbar {
+
+  height: 10px;
+
+}
+
+.tablaScroll::-webkit-scrollbar-thumb {
+
+  background: rgba(0,0,0,.18);
+
+  border-radius: 999px;
+
+}
+
+.tablaScroll::-webkit-scrollbar-track {
+
+  background: transparent;
+
+}
+
+/* ==========================================================
+   Responsive
+========================================================== */
+
+@media (max-width:1100px){
+
+    .grillametrica{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .toolbar{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+/* ==========================================================
+   Modal detalle
+========================================================== */
+
+.detalleModal{
+  display:grid;
+  gap:22px;
+}
+
+.detalleModal h3{
+  margin:0;
+  font-size:1rem;
+  color:#07140f;
+}
+
+.detalleGrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+
+.detalleGrid div{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.detalleGrid span{
+  font-size:.75rem;
+  font-weight:900;
+  text-transform:uppercase;
+  color:var(--color-texto-secundario);
+}
+
+.detalleGrid strong{
+  font-size:.95rem;
+  color:#07140f;
+}
+
+/* ==========================================================
+   Tabla detalle
+========================================================== */
+
+.tablaDetalle{
+  border:1px solid var(--color-borde);
+  border-radius:var(--radio-sm);
+  overflow:hidden;
+}
+
+.filaDetalleModal{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:16px;
+  align-items:center;
+  padding:14px 18px;
+  border-bottom:1px solid var(--color-borde);
+}
+
+.filaDetalleModal:last-child{
+  border-bottom:none;
+}
+
+.filaDetalleHead{
+  background:#eef2f7;
+  font-size:.76rem;
+  font-weight:900;
+  text-transform:uppercase;
+  color:#33423c;
+}
+
+/* ==========================================================
+   Confirmar eliminación
+========================================================== */
+
+.confirmarElim{
+  display:grid;
+  gap:22px;
+}
+
+.confirmarElim p{
+  margin:0;
+  line-height:1.5;
+}
+
+.botonesConfirmar{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+}
+
+/* ==========================================================
+   Utilidades
+========================================================== */
+
+.oculto{
+  display:none;
+}
+
+.textoSecundario{
+  color:var(--color-texto-secundario);
+}
+
+.negrita{
+  font-weight:700;
+}
+
+/* ==========================================================
+   Responsive
+========================================================== */
+
+@media (max-width:900px){
+
+  .detalleGrid{
+    grid-template-columns:1fr;
+  }
+
+  .filaDetalleModal{
+    grid-template-columns:2fr 1fr;
+    gap:12px;
+  }
+
+  .filaDetalleHead{
+    display:none;
+  }
+
+  .botonesConfirmar{
+    flex-direction:column;
+  }
+
+  .botonesConfirmar button{
+    width:100%;
+  }
+
+}
+
+@media (max-width:640px){
+
+  .accionesEncabezado{
+    width:100%;
+  }
+
+  .accionesEncabezado button{
+    flex:1;
+  }
+
+  .toolbar{
+    padding:16px;
+  }
+
+  .panelTabla{
+    border-radius:var(--radio-sm);
+  }
+
+  .filaEncabezado,
+  .filaDetalle{
+    padding-left:16px;
+    padding-right:16px;
+  }
+
+}

@@ -1,23 +1,220 @@
-:root {
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+/* ============================================================
+   AgroMarket FCVT — Estilos base globales
+   Aquí van: reset, variables CSS, tipografía raíz.
+   Los estilos de layout y componentes van en sus CSS Modules.
+   ============================================================ */
 
-  font: 16px/145% var(--sans);
-  color: #1f2933;
-  background: #f6f7f4;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+/* ------------------------------------------------------------
+   Variables CSS — fuente única de verdad para todo el sistema
+   ------------------------------------------------------------ */
+:root {
+
+  /* Paleta principal — tonos verdes institucionales */
+  --color-sidebar-admin:     #003d28;   /* fondo sidebar admin */
+  --color-sidebar-admin-top: #073f2c;   /* franja superior sidebar admin */
+  --color-sidebar-vendedor:  #173d35;   /* fondo sidebar vendedor */
+  --color-acento-primario:   #003d28;   /* botones primarios, bordes activos */
+  --color-acento-hover:      #0b5a3d;   /* hover sobre acento primario */
+  --color-acento-suave:      #0d6a55;   /* acento secundario más claro */
+  --color-acento-fondo:      #e8f3ee;   /* fondo suave para iconos/chips verdes */
+  --color-acento-fondo-claro:#edf3f1;   /* hover sobre elementos neutros */
+
+  /* Texto */
+  --color-texto-principal:   #14221d;   /* texto primario sobre fondo claro */
+  --color-texto-secundario:  #607168;   /* texto de apoyo, subtítulos */
+  --color-texto-suave:       #65746d;   /* texto muted, placeholders */
+  --color-texto-invertido:   #f7fffb;   /* texto sobre fondo oscuro */
+  --color-texto-nav:         #d8eee3;   /* ítems de navegación en sidebar */
+
+  /* Fondos */
+  --color-fondo-app:         #f3f5f8;   /* fondo general de la aplicación */
+  --color-fondo-blanco:      #ffffff;   /* superficies de tarjetas, paneles */
+  --color-fondo-suave:       #f9fbfc;   /* inputs, fondos de campos */
+  --color-fondo-cabecera:    #f8fafc;   /* barra de header */
+
+  /* Bordes */
+  --color-borde:             #dfe4eb;   /* bordes de paneles y tarjetas */
+  --color-borde-input:       #d7dde5;   /* bordes de inputs */
+  --color-borde-tabla:       #edf0f3;   /* separadores de filas de tabla */
+  --color-borde-header:      #d9dee7;   /* borde inferior del header */
+
+  /* Estados semánticos */
+  --color-exito:             #007549;
+  --color-exito-fondo:       #dff5eb;
+  --color-error:             #c2473e;
+  --color-error-fondo:       #ffe4e0;
+  --color-advertencia:       #9b5c05;
+  --color-advertencia-fondo: #fff1d2;
+  --color-info:              #1f5d7a;
+  --color-info-fondo:        #e4f3f8;
+
+  /* Acentos de color para tarjetas de métricas */
+  --color-borde-verde:       #0b5a3d;
+  --color-borde-coral:       #ff715f;
+  --color-borde-teal:        #0d6a55;
+  --color-borde-slate:       #59646f;
+  --color-borde-amarillo:    #9b5c05;
+
+  /* Tipografía */
+  --fuente-principal: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Espaciado base — escala en rem para que respete las preferencias del usuario */
+  --espacio-xs:  0.25rem;   /*  4px */
+  --espacio-sm:  0.5rem;    /*  8px */
+  --espacio-md:  1rem;      /* 16px */
+  --espacio-lg:  1.5rem;    /* 24px */
+  --espacio-xl:  2rem;      /* 32px */
+  --espacio-2xl: 3rem;      /* 48px */
+
+  /* Radio de bordes */
+  --radio-sm:   4px;
+  --radio-md:   8px;
+  --radio-lg:   12px;
+  --radio-pill: 999px;
+
+  /* Sombras */
+  --sombra-tarjeta: 0 8px 24px rgba(31, 41, 51, 0.05);
+  --sombra-panel:   0 16px 35px rgba(25, 45, 36, 0.07);
+  --sombra-modal:   0 20px 60px rgba(0, 0, 0, 0.2);
+
+  /* Sidebar — ancho relativo según el viewport */
+  --ancho-sidebar: 18%;     /* escritorio grande */
+
+  /* Transiciones */
+  --transicion: 0.15s ease;
+}
+
+/* ------------------------------------------------------------
+   Reset y base
+   ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* La tipografía escala suavemente:
+     14px en móvil → 16px en escritorio.
+     clamp(mín, preferido, máx) */
+  font-size: clamp(14px, 1vw + 0.5rem, 16px);
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-principal);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-texto-principal);
+  background-color: var(--color-fondo-app);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   min-height: 100svh;
 }
 
-body {
+/* ------------------------------------------------------------
+   Tipografía base
+   ------------------------------------------------------------ */
+h1, h2, h3, h4, h5, h6 {
   margin: 0;
+  line-height: 1.15;
+  color: var(--color-texto-principal);
+  font-weight: 700;
 }
 
-* {
-  box-sizing: border-box;
+/* Escala fluida de títulos — se adaptan entre pantallas sin saltos */
+h1 { font-size: clamp(1.5rem,  2.5vw + 0.5rem, 2rem);   }
+h2 { font-size: clamp(1.15rem, 1.5vw + 0.4rem, 1.5rem); }
+h3 { font-size: clamp(1rem,    1vw + 0.3rem,   1.2rem);  }
+
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ------------------------------------------------------------
+   Utilidades globales mínimas
+   (solo las que aplican en múltiples módulos independientes)
+   ------------------------------------------------------------ */
+
+/* Texto truncado en una línea */
+.truncar {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Visualmente oculto pero accesible para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------
+   Breakpoints de referencia (para documentación)
+   Los media queries van en cada CSS Module, usando estos valores:
+
+   Móvil:        max-width: 480px
+   Tablet:       max-width: 768px
+   Laptop 14":   max-width: 1024px
+   Laptop 15":   max-width: 1280px
+   Escritorio:   min-width: 1281px
+
+   Regla para layouts de dos columnas (sidebar + contenido):
+   A partir de 768px el sidebar aparece fijo.
+   Por debajo de 768px el sidebar colapsa a barra superior o menú hamburguesa.
+   ------------------------------------------------------------ */
+
+/* ------------------------------------------------------------
+   Ajuste del tamaño del sidebar según pantalla
+   (la variable la usan los CSS Modules del layout)
+   ------------------------------------------------------------ */
+@media (max-width: 1280px) {
+  :root {
+    --ancho-sidebar: 20%;  /* laptop 15" */
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --ancho-sidebar: 22%;  /* laptop 14" */
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --ancho-sidebar: 240px; /* tablet: ancho fijo que puede ocultarse */
+  }
 }

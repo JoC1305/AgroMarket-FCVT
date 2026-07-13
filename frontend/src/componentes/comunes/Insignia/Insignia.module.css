@@ -1,0 +1,18 @@
+.insignia {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: var(--radio-pill);
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* Colores alineados con la paleta del proyecto */
+.verde    { background-color: var(--color-exito-fondo);       color: var(--color-exito);       }
+.rojo     { background-color: var(--color-error-fondo);       color: var(--color-error);       }
+.amarillo { background-color: var(--color-advertencia-fondo); color: var(--color-advertencia); }
+.azul     { background-color: var(--color-info-fondo);        color: var(--color-info);        }
+.gris     { background-color: #eef1f4;                        color: #53616b;                  }

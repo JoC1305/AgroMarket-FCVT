@@ -1,0 +1,93 @@
+/* Toasts de feedback para acciones del usuario.
+   Se muestran en la esquina superior derecha, debajo del header. */
+
+.panel {
+  position: fixed;
+  top: 74px;   /* justo debajo del header (min-height: 62px + margen) */
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 900;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none; /* el panel en sí no bloquea clics */
+}
+
+.notificacion {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-panel);
+  font-size: 0.875rem;
+  pointer-events: all; /* cada toast sí es interactivo */
+  animation: entrar 0.2s ease-out;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Variantes semánticas — alineadas con las variables del proyecto */
+.exito {
+  background-color: var(--color-exito-fondo);
+  border-left: 4px solid var(--color-exito);
+  color: var(--color-exito);
+}
+
+.error {
+  background-color: var(--color-error-fondo);
+  border-left: 4px solid var(--color-error);
+  color: var(--color-error);
+}
+
+.advertencia {
+  background-color: var(--color-advertencia-fondo);
+  border-left: 4px solid var(--color-advertencia);
+  color: var(--color-advertencia);
+}
+
+.informacion {
+  background-color: var(--color-info-fondo);
+  border-left: 4px solid var(--color-info);
+  color: var(--color-info);
+}
+
+.mensaje {
+  flex: 1;
+  line-height: 1.45;
+}
+
+.botonCerrar {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  color: inherit;
+  flex-shrink: 0;
+  border-radius: var(--radio-sm);
+  transition: opacity var(--transicion);
+}
+
+.botonCerrar:hover {
+  opacity: 1;
+}
+
+/* En móvil los toasts ocupan el ancho completo */
+@media (max-width: 480px) {
+  .panel {
+    top: auto;
+    bottom: 16px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}

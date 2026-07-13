@@ -1,0 +1,161 @@
+[
+  {
+    "id": "compra-001",
+    "proveedorId": "prov-001",
+    "fecha": "2025-06-18T08:00:00Z",
+    "fechaEntrega": "2025-06-20T00:00:00Z",
+    "total": 5.00,
+    "estado": "Entregado",
+    "detalles": [
+      {
+        "id": "dc-001",
+        "compraId": "compra-001",
+        "productoId": "prod-001",
+        "nombreProducto": "Papitas Lays",
+        "codigoBarras": "7700001000011",
+        "cantidad": 10,
+        "precioCompra": 0.50
+      }
+    ]
+  },
+  {
+    "id": "compra-002",
+    "proveedorId": "prov-002",
+    "fecha": "2025-06-25T10:00:00Z",
+    "fechaEntrega": "2025-06-28T00:00:00Z",
+    "total": 10.00,
+    "estado": "Pendiente",
+    "detalles": [
+      {
+        "id": "dc-002",
+        "compraId": "compra-002",
+        "productoId": "prod-002",
+        "nombreProducto": "Galletas de chocolate",
+        "codigoBarras": "7700001000028",
+        "cantidad": 10,
+        "precioCompra": 1.00
+      }
+    ]
+  },
+  {
+    "id": "compra-003",
+    "proveedorId": "prov-003",
+    "fecha": "2025-06-22T09:00:00Z",
+    "fechaEntrega": "2025-06-25T00:00:00Z",
+    "total": 7.00,
+    "estado": "Entregado",
+    "detalles": [
+      {
+        "id": "dc-003",
+        "compraId": "compra-003",
+        "productoId": "prod-003",
+        "nombreProducto": "Agua",
+        "codigoBarras": "7700001000035",
+        "cantidad": 20,
+        "precioCompra": 0.20
+      },
+      {
+        "id": "dc-004",
+        "compraId": "compra-003",
+        "productoId": "prod-004",
+        "nombreProducto": "Polaca",
+        "codigoBarras": "7700001000042",
+        "cantidad": 15,
+        "precioCompra": 0.20
+      }
+    ]
+  },
+  {
+    "id": "compra-004",
+    "proveedorId": "prov-001",
+    "fechaEntrega": "2025-07-02T00:00:00Z",
+    "total": 0.30,
+    "estado": "Pendiente",
+    "detalles": [
+      {
+        "id": "dc-005",
+        "compraId": "compra-004",
+        "productoId": "prod-005",
+        "nombreProducto": "Limon",
+        "codigoBarras": "7700001000059",
+        "cantidad": 15,
+        "precioCompra": 0.02
+      }
+    ]
+  },
+  {
+    "id": "compra-005",
+    "proveedorId": "prov-002",
+    "fecha": "2025-06-15T07:00:00Z",
+    "fechaEntrega": "2025-06-17T00:00:00Z",
+    "total": 4.00,
+    "estado": "Cancelado",
+    "detalles": [
+      {
+        "id": "dc-006",
+        "compraId": "compra-005",
+        "productoId": "prod-001",
+        "nombreProducto": "Papitas Lays",
+        "codigoBarras": "7700001000011",
+        "cantidad": 4,
+        "precioCompra": 0.50
+      },
+      {
+        "id": "dc-007",
+        "compraId": "compra-005",
+        "productoId": "prod-002",
+        "nombreProducto": "Galletas de chocolate",
+        "codigoBarras": "7700001000028",
+        "cantidad": 2,
+        "precioCompra": 1.00
+      }
+    ]
+  },
+  {
+    "id": "compra-006",
+    "proveedorId": "prov-003",
+    "fecha": "2025-07-05T09:00:00Z",
+    "fechaEntrega": "2025-07-08T00:00:00Z",
+    "total": 10.00,
+    "estado": "Entregado",
+    "detalles": [
+      {
+        "id": "dc-008",
+        "compraId": "compra-006",
+        "productoId": "prod-006",
+        "nombreProducto": "Gatorade",
+        "codigoBarras": "7700001000066",
+        "cantidad": 30,
+        "precioCompra": 0.20
+      },
+      {
+        "id": "dc-009",
+        "compraId": "compra-006",
+        "productoId": "prod-003",
+        "nombreProducto": "Agua",
+        "codigoBarras": "7700001000035",
+        "cantidad": 20,
+        "precioCompra": 0.20
+      }
+    ]
+  },
+  {
+    "id": "compra-007",
+    "proveedorId": "prov-001",
+    "fecha": "2025-07-07T10:00:00Z",
+    "fechaEntrega": "2025-07-10T00:00:00Z",
+    "total": 0.80,
+    "estado": "Pendiente",
+    "detalles": [
+      {
+        "id": "dc-010",
+        "compraId": "compra-007",
+        "productoId": "prod-005",
+        "nombreProducto": "Limon",
+        "codigoBarras": "7700001000059",
+        "cantidad": 40,
+        "precioCompra": 0.02
+      }
+    ]
+  }
+]

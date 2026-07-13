@@ -1,0 +1,98 @@
+.reporte { display: grid; gap: clamp(14px, 2%, 20px); }
+
+/* KPIs */
+.grillaKpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.kpi {
+  padding: 14px 16px;
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-left: 3px solid var(--color-borde-verde);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+  display: grid; gap: 4px;
+}
+.kpi span { color: #001e14; font-size: 0.65rem; font-weight: 900; text-transform: uppercase; }
+.kpi strong { color: #07140f; font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1; }
+
+/* Panel tabla */
+.panelTabla {
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+  overflow: hidden;
+}
+.tablaScroll { overflow-x: auto; 
+overflow-y: hidden;
+}
+.tablaInterna { min-width: 580px; }
+
+/* Filas */
+.fila {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  min-height: 46px;
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid var(--color-borde-tabla);
+  font-size: 0.8rem;
+  color: #17251f;
+}
+.fila:nth-child(even):not(.filaHead):not(.filaTotales) { background-color: #fafbfb; }
+
+.filaHead {
+  background-color: #f1f4f8;
+  color: #34433c;
+  font-size: 0.68rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.03em;
+  border-top: none; min-height: 42px;
+}
+
+.filaTotales {
+  background-color: var(--color-acento-fondo);
+  font-size: 0.8rem; font-weight: 900;
+  color: var(--color-acento-primario);
+  border-top: 2px solid var(--color-borde-verde);
+}
+
+.der { text-align: right; display: flex; align-items: center; justify-content: flex-end; }
+.cen { text-align: center; display: flex; align-items: center; justify-content: center; }
+
+.vacio { padding: 36px; text-align: center; color: var(--color-texto-suave); font-size: 0.875rem; }
+
+/* Dos columnas (tabla + gráfica) */
+.dosColumnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+/* Panel gráfica */
+.panelGrafica {
+  padding: clamp(14px, 2vw, 20px);
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+}
+.panelGrafica h3 {
+  margin: 0 0 12px;
+  font-size: 0.82rem; font-weight: 700; color: #07140f;
+}
+
+/* Badge estado crédito */
+.badgePendiente   { display:inline-block; padding:3px 8px; border-radius:var(--radio-pill); font-size:0.68rem; font-weight:900; background-color:var(--color-advertencia-fondo); color:var(--color-advertencia); }
+.badgePagoParcial { display:inline-block; padding:3px 8px; border-radius:var(--radio-pill); font-size:0.68rem; font-weight:900; background-color:#e6eef8; color:#2c5f91; }
+.badgePagado      { display:inline-block; padding:3px 8px; border-radius:var(--radio-pill); font-size:0.68rem; font-weight:900; background-color:var(--color-exito-fondo); color:var(--color-exito); }
+.badgeVencido     { display:inline-block; padding:3px 8px; border-radius:var(--radio-pill); font-size:0.68rem; font-weight:900; background-color:var(--color-error-fondo); color:var(--color-error); }
+
+@media (max-width: 768px) {
+  .dosColumnas { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,118 @@
+/* Estilos compartidos por todos los reportes */
+
+.pagina { display: grid; gap: clamp(16px, 2.8%, 24px); }
+
+/* KPIs del reporte */
+.grillaKpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: clamp(10px, 1.5%, 16px);
+}
+
+.tarjetaKpi {
+  padding: clamp(14px, 2vw, 20px);
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-borde-verde);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+  display: grid; gap: 4px;
+}
+
+.tarjetaKpi span {
+  color: #001e14; font-size: 0.65rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.02em;
+}
+.tarjetaKpi strong {
+  display: block; color: #07140f;
+  font-size: clamp(1rem, 1.6vw, 1.4rem); line-height: 1; margin-top: 2px;
+}
+.tarjetaKpi p { margin: 0; color: var(--color-texto-suave); font-size: 0.78rem; }
+
+/* Panel de tabla */
+.panelTabla {
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+  overflow: hidden;
+}
+
+.tablaScroll { overflow-x: auto; }
+.tablaInterna { min-width: 600px; }
+
+.filaEncabezado {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  min-height: 46px;
+  background-color: #f1f4f8;
+  color: #34433c;
+  font-size: 0.7rem; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 0.03em;
+  width: 100%; box-sizing: border-box;
+}
+
+.filaDetalle {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  min-height: 50px;
+  border-top: 1px solid var(--color-borde-tabla);
+  font-size: 0.82rem; color: #17251f;
+  background-color: var(--color-fondo-blanco);
+  width: 100%; box-sizing: border-box;
+}
+
+.filaDetalle:nth-child(even) { background-color: #fafbfb; }
+.filaDetalle:hover { background-color: var(--color-acento-fondo-claro); }
+
+.filaTotales {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  min-height: 48px;
+  border-top: 2px solid var(--color-borde-verde);
+  background-color: var(--color-acento-fondo);
+  font-size: 0.825rem; font-weight: 900; color: var(--color-acento-primario);
+  width: 100%; box-sizing: border-box;
+}
+
+.derecha { text-align: right; display: flex; align-items: center; justify-content: flex-end; }
+.centro  { text-align: center; display: flex; align-items: center; justify-content: center; }
+
+.vacio {
+  padding: 40px; text-align: center;
+  color: var(--color-texto-suave); font-size: 0.875rem;
+}
+
+/* Badge de estado */
+.badge {
+  display: inline-block; padding: 3px 9px;
+  border-radius: var(--radio-pill);
+  font-size: 0.7rem; font-weight: 900; text-transform: uppercase;
+}
+
+/* Gráfica */
+.panelGrafica {
+  padding: clamp(16px, 2vw, 22px);
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.panelGrafica h2 {
+  margin: 0 0 14px;
+  font-size: 0.875rem; font-weight: 700; color: #07140f;
+}
+
+@media (max-width: 768px) {
+  .grillaKpi { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .grillaKpi { grid-template-columns: 1fr; }
+}

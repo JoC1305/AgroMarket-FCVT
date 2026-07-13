@@ -1,0 +1,80 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radio-sm);
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color var(--transicion), border-color var(--transicion), opacity var(--transicion);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --- Variantes --- */
+.primario {
+  background-color: var(--color-acento-primario);
+  color: #ffffff;
+  border-color: var(--color-acento-primario);
+}
+.primario:hover:not(:disabled) {
+  background-color: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+}
+
+.secundario {
+  background-color: var(--color-fondo-blanco);
+  color: var(--color-acento-primario);
+  border-color: var(--color-borde-input);
+}
+.secundario:hover:not(:disabled) {
+  background-color: var(--color-acento-fondo-claro);
+}
+
+.peligro {
+  background-color: var(--color-error);
+  color: #ffffff;
+  border-color: var(--color-error);
+}
+.peligro:hover:not(:disabled) {
+  background-color: #a82720;
+  border-color: #a82720;
+}
+
+.fantasma {
+  background-color: transparent;
+  color: var(--color-acento-primario);
+  border-color: transparent;
+}
+.fantasma:hover:not(:disabled) {
+  background-color: var(--color-acento-fondo);
+}
+
+/* --- Tamaños --- */
+.pequeno { padding: 0 10px; min-height: 32px; font-size: 0.75rem;  }
+.mediano { padding: 0 16px; min-height: 38px; font-size: 0.8rem;   }
+.grande  { padding: 0 20px; min-height: 44px; font-size: 0.875rem; }
+
+/* --- Spinner de carga --- */
+.spinnerInline {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: girar 0.6s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
