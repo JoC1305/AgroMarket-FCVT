@@ -1,0 +1,9 @@
+[
+  { "id": "cli-001", "cedula": "0101010101", "nombre": "María González",  "telefono": "0991234567", "correo": "maria@correo.com",  "fechaRegistro": "2025-05-10T00:00:00Z", "bloqueado": false },
+  { "id": "cli-002", "cedula": "0202020202", "nombre": "Pedro Ramírez",   "telefono": "0987654321", "correo": "pedro@correo.com",  "fechaRegistro": "2025-04-22T00:00:00Z", "bloqueado": false },
+  { "id": "cli-003", "cedula": "0303030303", "nombre": "Ana Torres",      "telefono": "0976543210", "correo": "ana@correo.com",    "fechaRegistro": "2025-06-01T00:00:00Z", "bloqueado": false },
+  { "id": "cli-004", "cedula": "0404040404", "nombre": "Luis Morales",    "telefono": "0965432109", "correo": "luis@correo.com",   "fechaRegistro": "2025-03-15T00:00:00Z", "bloqueado": true  },
+  { "id": "cli-005", "cedula": "0505050505", "nombre": "José Macías",    "telefono": "0912345678", "correo": "jose@correo.com",   "fechaRegistro": "2025-04-15T00:00:00Z", "bloqueado": false  },
+  { "id": "cli-006", "cedula": "0606060606", "nombre": "Antonia Pérez",    "telefono": "0987654321", "correo": "antonia@correo.com",   "fechaRegistro": "2025-11-21T00:00:00Z", "bloqueado": false  },
+  { "id": "cli-007", "cedula": "0707070707", "nombre": "Rafael Gonzales",    "telefono": "0921346578", "correo": "rafael@correo.com",   "fechaRegistro": "2025-01-06T00:00:00Z", "bloqueado": false  }
+]

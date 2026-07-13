@@ -1,0 +1,37 @@
+[
+  {
+    "id": "cred-001",
+    "ventaId": "venta-004",
+    "clienteId": "cli-002",
+    "montoTotal": 11.00,
+    "montoPagado": 5.00,
+    "estado": "PagoParcial",
+    "fechaCreacion": "2025-06-21T14:30:00Z",
+    "pagos": [
+      { "id": "pago-001", "creditoId": "cred-001", "fecha": "2025-06-23T09:00:00Z", "monto": 5.00, "observacion": "Abono inicial" }
+    ]
+  },
+  {
+    "id": "cred-002",
+    "ventaId": "venta-006",
+    "clienteId": "cli-007",
+    "montoTotal": 20.00,
+    "montoPagado": 0.00,
+    "estado": "Vencido",
+    "fechaCreacion": "2025-06-24T10:00:00Z",
+    "pagos": []
+  },
+  {
+    "id": "cred-003",
+    "ventaId": "venta-008",
+    "clienteId": "cli-005",
+    "montoTotal": 9.00,
+    "montoPagado": 9.00,
+    "estado": "Pagado",
+    "fechaCreacion": "2025-06-24T10:00:00Z",
+    "pagos": [
+      { "id": "pago-002", "creditoId": "cred-003", "fecha": "2025-06-25T09:00:00Z", "monto": 4.00, "observacion": "Abono inicial" },
+      { "id": "pago-003", "creditoId": "cred-003", "fecha": "2025-07-03T09:00:00Z", "monto": 5.00, "observacion": "Pago total" }
+    ]
+  }
+]

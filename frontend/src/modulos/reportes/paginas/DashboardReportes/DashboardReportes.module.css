@@ -1,0 +1,336 @@
+.pagina {
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f7f8;
+  padding: 2px;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+
+.zonaEstatica {
+  width: 100%;
+  max-width: 100%;
+}
+
+
+.encabezado {
+  margin-bottom: 28px;
+}
+
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #59646f;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+
+.encabezado h1 {
+  margin: 0;
+  color: #071b14;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+
+/* =========================
+   TARJETAS KPI
+========================= */
+
+
+.grillaKpi {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(220px, 1fr));
+  gap: 22px;
+  margin-bottom: 32px;
+}
+
+
+.tarjetaKpi {
+  background: white;
+  border-radius: 10px;
+  padding: 26px 24px;
+  border: 1px solid #e4e8eb;
+  min-height: 95px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+
+.tarjetaKpi::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 100%;
+}
+
+
+.tarjetaKpi span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #10251c;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+
+.tarjetaKpi strong {
+  font-size: 26px;
+  color: #071b14;
+  font-weight: 800;
+}
+
+
+.kpiVerde::before {
+  background: #003d28;
+}
+
+
+.kpiCoral::before {
+  background: #ff715f;
+}
+
+
+.kpiTeal::before {
+  background: #0d6a55;
+}
+
+
+.kpiSlate::before {
+  background: #59646f;
+}
+
+
+
+/* =========================
+   MENU REPORTES
+========================= */
+
+
+.menuReportes {
+  background: white;
+  border: 1px solid #e4e8eb;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 32px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+
+.menuReportes h2 {
+  margin: 0 0 18px;
+  color: #071b14;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+
+.menuScroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 8px;
+  width: 100%;
+}
+
+
+.menuScroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+
+.menuScroll::-webkit-scrollbar-thumb {
+  background: #cbd4d0;
+  border-radius: 10px;
+}
+
+
+.botonMenu {
+  flex-shrink: 0;
+  height: 42px;
+  padding: 0 18px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  border-radius: 22px;
+  border: 1px solid #d8e0dc;
+  background: white;
+
+  color: #1c3028;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+
+.botonMenu:hover {
+  border-color: #003d28;
+  color: #003d28;
+}
+
+
+.botonMenuActivo {
+  background: #003d28;
+  color: white;
+  border-color: #003d28;
+}
+
+
+
+/* =========================
+   GRAFICAS
+========================= */
+
+
+.grillaGraficas {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+
+.panelGrafica {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e4e8eb;
+  padding: 24px;
+  min-width: 0;
+}
+
+
+.panelGrafica h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  color: #071b14;
+  font-weight: 800;
+}
+
+
+
+/* =========================
+   REPORTES DINAMICOS
+========================= */
+
+
+.zonaReporte {
+  margin-top: 32px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e4e8eb;
+  padding: 24px;
+}
+
+
+.reporteEncabezado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e4e8eb;
+}
+
+
+.reporteTitulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #071b14;
+  white-space: nowrap;
+  margin-right: auto;
+}
+
+
+.reporteFiltro {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+
+.reporteAcciones {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+
+.botonExport,
+.botonCerrar {
+  border-radius: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid #d8e0dc;
+  background: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
+.botonCerrar {
+  color: #ff715f;
+}
+
+
+.reporteContenido {
+  width: 100%;
+  overflow-x: auto;
+}
+
+
+
+/* =========================
+ RESPONSIVE
+========================= */
+
+
+@media(max-width:1200px){
+
+  .grillaKpi {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+
+  .grillaGraficas {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+@media(max-width:800px){
+
+  .pagina {
+    padding:20px;
+  }
+
+
+  .grillaKpi {
+    grid-template-columns:1fr;
+  }
+
+
+  .encabezado h1 {
+    font-size:30px;
+  }
+
+}

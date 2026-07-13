@@ -1,0 +1,102 @@
+import { useMemo } from 'react'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { usePaginacion } from '../../../../hooks/usePaginacion'
+import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacion'
+import { estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
+import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
+import type { Credito, PagoCredito } from '../../../../tipos/credito.tipos'
+import type { Cliente } from '../../../../tipos/cliente.tipos'
+import creditosData from '../../../../datos/creditos.json'
+import clientesData from '../../../../datos/clientes.json'
+import estilos from './Reporte.module.css'
+
+const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
+const fmtF = (iso: string) => new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
+
+const creditos   = creditosData as unknown as Credito[]
+const clienteMap = Object.fromEntries((clientesData as unknown as Cliente[]).map(c => [c.id, c.nombre]))
+
+interface AbonoFlat extends PagoCredito { creditoId: string; clienteId: string }
+const todosAbonos: AbonoFlat[] = creditos.flatMap(c =>
+  c.pagos.map(p => ({ ...p, creditoId: c.id, clienteId: c.clienteId }))
+)
+
+interface Props { filtro: EstadoFiltroPeriodo }
+
+export function ReporteAbonos({ filtro }: Props) {
+  const filtrados = useMemo(() =>
+    todosAbonos.filter(a => estaEnPeriodo(a.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)),
+    [filtro]
+  )
+
+  const totalRecuperado = filtrados.reduce((s, a) => s + a.monto, 0)
+
+  // Gráfica: abonos agrupados por día
+  const abonosPorDia = useMemo(() => {
+    const mapa: Record<string, number> = {}
+    filtrados.forEach(a => {
+      const dia = a.fecha.slice(0, 10)
+      mapa[dia] = (mapa[dia] ?? 0) + a.monto
+    })
+    return Object.entries(mapa)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([dia, total]) => ({
+        dia: new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit' }).format(new Date(dia)),
+        total,
+      }))
+  }, [filtrados])
+
+  const paginacion = usePaginacion(filtrados, 10)
+
+  return (
+    <div className={estilos.reporte}>
+      {/* Gráfica */}
+      <div className={estilos.panelGrafica}>
+        <h3>Abonos por día</h3>
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={abonosPorDia} margin={{ top: 5, right: 24, left: 0, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
+            <XAxis dataKey="dia" tick={{ fontSize: 11 }} />
+            <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `$${v}`} />
+            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Bar dataKey="total" name="Abonado" fill="#0d6a55" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Tabla */}
+      <div className={estilos.panelTabla}>
+        <div className={estilos.tablaScroll}>
+          <div className={estilos.tablaInterna}>
+            <div className={`${estilos.fila} ${estilos.filaHead}`} style={{ gridTemplateColumns: '14% 26% 20% 20% 20%' }}>
+              <span>Fecha</span><span>Cliente</span><span>Crédito</span>
+              <span className={estilos.der}>Valor abonado</span><span>Observación</span>
+            </div>
+            {paginacion.datosPagina.length === 0
+              ? <p className={estilos.vacio}>Sin abonos en el período.</p>
+              : paginacion.datosPagina.map(a => (
+                <div key={a.id} className={estilos.fila} style={{ gridTemplateColumns: '14% 26% 20% 20% 20%' }}>
+                  <span>{fmtF(a.fecha)}</span>
+                  <span>{clienteMap[a.clienteId] ?? a.clienteId}</span>
+                  <span>{a.creditoId}</span>
+                  <strong className={estilos.der}>{fmt.format(a.monto)}</strong>
+                  <span>{a.observacion ?? '—'}</span>
+                </div>
+              ))
+            }
+            {filtrados.length > 0 && (
+              <div className={`${estilos.fila} ${estilos.filaTotales}`} style={{ gridTemplateColumns: '14% 26% 20% 20% 20%' }}>
+                <span /><span /><span>TOTAL</span>
+                <strong className={estilos.der}>{fmt.format(totalRecuperado)}</strong><span />
+              </div>
+            )}
+          </div>
+        </div>
+        <Paginacion pagina={paginacion.pagina} totalPaginas={paginacion.totalPaginas}
+          total={filtrados.length} tamanoPagina={10}
+          onIrAPagina={paginacion.irAPagina} onSiguiente={paginacion.paginaSiguiente}
+          onAnterior={paginacion.paginaAnterior} />
+      </div>
+    </div>
+  )
+}

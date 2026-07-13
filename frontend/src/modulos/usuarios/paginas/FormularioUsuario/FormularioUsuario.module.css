@@ -1,0 +1,177 @@
+.pagina {
+  display: grid;
+  gap: clamp(16px, 2.8%, 24px);
+  max-width: 860px;
+}
+
+/* ---- Encabezado ---- */
+.encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--color-texto-secundario);
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.encabezado h1 {
+  margin: 0;
+  color: #07140f;
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+}
+
+/* ---- Formulario ---- */
+.formulario { display: grid; gap: 16px; }
+
+/* ---- Secciones ---- */
+.seccion {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 2.5vw, 24px);
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-acento-primario);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.tituloSeccion {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-acento-primario);
+}
+
+/* ---- Grilla 2 columnas ---- */
+.grilla2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* ---- Campo individual ---- */
+.campo { display: flex; flex-direction: column; gap: 5px; }
+
+.campo label {
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #3e4b45;
+}
+
+.campo input,
+.campo select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-borde-input);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-fondo-suave);
+  color: var(--color-texto-principal);
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: var(--color-acento-primario);
+  background-color: var(--color-fondo-blanco);
+  box-shadow: 0 0 0 2px rgba(0, 61, 40, 0.1);
+}
+
+.campo input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.campo input:disabled,
+.campo select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Select con flecha personalizada */
+.campo select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23607168' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+.requerido    { color: var(--color-error); }
+.mensajeError { font-size: 0.75rem; color: var(--color-error); font-weight: 700; }
+
+/* ---- Acciones ---- */
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.botonCancelar,
+.botonSecundario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--color-borde-input);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-fondo-blanco);
+  color: var(--color-acento-primario);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color var(--transicion);
+}
+.botonCancelar:hover:not(:disabled),
+.botonSecundario:hover:not(:disabled) { background-color: var(--color-acento-fondo-claro); }
+
+.botonGuardar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--radio-sm);
+  background-color: var(--color-acento-primario);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background-color var(--transicion);
+}
+.botonGuardar:hover:not(:disabled) { background-color: var(--color-acento-hover); }
+
+.botonGuardar:disabled,
+.botonCancelar:disabled,
+.botonSecundario:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ================================================================== */
+/*  Responsive                                                         */
+/* ================================================================== */
+@media (max-width: 640px) {
+  .grilla2  { grid-template-columns: 1fr; }
+  .acciones { flex-direction: column; }
+  .botonGuardar, .botonSecundario, .botonCancelar {
+    width: 100%;
+    justify-content: center;
+  }
+}

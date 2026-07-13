@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prov-001",
+    "ruc": "0991234567001",
+    "nombre": "Energizantes S.A.",
+    "telefono": "0987654321",
+    "correo": "ventas@energizantes.com",
+    "suministros": ["Bebidas"],
+    "activo": true
+  },
+  {
+    "id": "prov-002",
+    "ruc": "0992345678001",
+    "nombre": "FincaLodana",
+    "telefono": "0912345678",
+    "correo": "info@uleam.com",
+    "suministros": ["Agricola"],
+    "activo": true
+  },
+  {
+    "id": "prov-003",
+    "ruc": "0993456789001",
+    "nombre": "Comida Uleam",
+    "telefono": "0978653421",
+    "correo": "pedidos@comida.com",
+    "suministros": ["Snacks", "Postres"],
+    "activo": false
+  },
+  {
+    "id": "prov-004",
+    "ruc": "0993456789001",
+    "nombre": "Arca Continental",
+    "telefono": "0932418677",
+    "correo": "pedidos@arca.com",
+    "suministros": ["Bebidas", "Lacteos"],
+    "activo": false
+  }
+]

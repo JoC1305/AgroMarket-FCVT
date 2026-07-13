@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "nombre": "Jeniffer Espinoza",
+    "email": "admin@agromarket.com",
+    "contrasena": "admin123",
+    "rol": 1,
+    "cedula": "1001010101",
+    "telefono": "0991000001",
+    "activo": true,
+    "ultimoAcceso": "2025-06-25T09:45:00Z"
+  },
+  {
+    "id": 2,
+    "nombre": "Juan Ramirez",
+    "email": "juan@agromarket.com",
+    "contrasena": "vendedor123",
+    "rol": 2,
+    "cedula": "1002020202",
+    "telefono": "0992000002",
+    "activo": true,
+    "ultimoAcceso": "2025-06-25T08:30:00Z"
+  },
+  {
+    "id": 3,
+    "nombre": "María Pérez",
+    "email": "maria@agromarket.com",
+    "contrasena": "vendedor123",
+    "rol": 2,
+    "cedula": "1003030303",
+    "telefono": "0993000003",
+    "activo": false,
+    "ultimoAcceso": "2025-06-10T14:00:00Z"
+  }
+]

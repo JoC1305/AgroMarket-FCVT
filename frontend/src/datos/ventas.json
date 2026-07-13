@@ -1,0 +1,130 @@
+[
+  {
+    "id": "venta-001",
+    "numeroFactura": "FACT-001",
+    "fecha": "2025-06-20T09:15:00Z",
+    "total": 2.50,
+    "esCredito": false,
+    "metodoPago": "Efectivo",
+    "usuarioId": "2",
+    "clienteId": "cli-003",
+    "detalles": [
+      { "id": "dv-001", "ventaId": "venta-001", "productoId": "prod-001", "cantidad": 2, "precioUnitario": 1.00 },
+      { "id": "dv-002", "ventaId": "venta-001", "productoId": "prod-003", "cantidad": 1, "precioUnitario": 0.50 }
+    ]
+  },
+  {
+    "id": "venta-002",
+    "numeroFactura": "FACT-002",
+    "fecha": "2025-06-21T14:30:00Z",
+    "total": 10.00,
+    "esCredito": false,
+    "metodoPago": "TransferenciaBancaria",
+    "usuarioId": "2",
+    "clienteId": "cli-001",
+    "detalles": [
+      { "id": "dv-003", "ventaId": "venta-002", "productoId": "prod-002", "cantidad": 4, "precioUnitario": 2.50 }
+    ]
+  },
+  {
+    "id": "venta-003",
+    "numeroFactura": "FACT-003",
+    "fecha": "2025-06-22T11:00:00Z",
+    "total": 5.25,
+    "esCredito": false,
+    "metodoPago": "TarjetaDebito",
+    "usuarioId": "1",
+    "clienteId": "cli-001",
+    "detalles": [
+      { "id": "dv-004", "ventaId": "venta-003", "productoId": "prod-005", "cantidad": 10, "precioUnitario": 0.10 },
+      { "id": "dv-005", "ventaId": "venta-003", "productoId": "prod-006", "cantidad": 5, "precioUnitario": 0.75 },
+      { "id": "dv-006", "ventaId": "venta-003", "productoId": "prod-004", "cantidad": 1, "precioUnitario": 0.50 }
+    ]
+  },
+  {
+    "id": "venta-004",
+    "numeroFactura": "FACT-004",
+    "fecha": "2025-06-23T08:45:00Z",
+    "total": 11.00,
+    "esCredito": true,
+    "metodoPago": "Credito",
+    "usuarioId": "2",
+    "clienteId": "cli-002",
+    "detalles": [
+      { "id": "dv-007", "ventaId": "venta-004", "productoId": "prod-001", "cantidad": 2, "precioUnitario": 1.00 },
+      { "id": "dv-008", "ventaId": "venta-004", "productoId": "prod-002", "cantidad": 4, "precioUnitario": 2.50 }
+    ]
+  },
+  {
+    "id": "venta-005",
+    "numeroFactura": "FACT-005",
+    "fecha": "2025-06-23T15:20:00Z",
+    "total": 2.00,
+    "esCredito": false,
+    "metodoPago": "TransferenciaBancaria",
+    "usuarioId": "1",
+    "clienteId": "cli-006",
+    "detalles": [
+      { "id": "dv-009", "ventaId": "venta-005", "productoId": "prod-004", "cantidad": 4, "precioUnitario": 0.50 }
+    ]
+  },
+  {
+    "id": "venta-006",
+    "numeroFactura": "FACT-006",
+    "fecha": "2025-06-24T10:00:00Z",
+    "total": 20.00,
+    "esCredito": true,
+    "metodoPago": "Credito",
+    "usuarioId": "2",
+    "clienteId": "cli-007",
+    "detalles": [
+      { "id": "dv-010", "ventaId": "venta-006", "productoId": "prod-002", "cantidad": 8, "precioUnitario": 2.50 }
+    ]
+  },
+  {
+    "id": "venta-007",
+    "numeroFactura": "FACT-007",
+    "fecha": "2025-06-25T09:30:00Z",
+    "total": 5.70,
+    "esCredito": false,
+    "metodoPago": "Efectivo",
+    "usuarioId": "2",
+    "clienteId": "cli-004",
+    "detalles": [
+      { "id": "dv-011", "ventaId": "venta-007", "productoId": "prod-005", "cantidad": 2, "precioUnitario": 0.10 },
+      { "id": "dv-012", "ventaId": "venta-007", "productoId": "prod-003", "cantidad": 1, "precioUnitario": 0.50 },
+      { "id": "dv-013", "ventaId": "venta-007", "productoId": "prod-004", "cantidad": 2, "precioUnitario": 2.50 }
+    ]
+  },
+  {
+    "id": "venta-008",
+    "numeroFactura": "FACT-008",
+    "fecha": "2025-06-25T16:45:00Z",
+    "total": 9.00,
+    "esCredito": true,
+    "metodoPago": "Credito",
+    "usuarioId": "1",
+    "clienteId": "cli-005",
+    "detalles": [
+      { "id": "dv-014", "ventaId": "venta-008", "productoId": "prod-003", "cantidad": 10, "precioUnitario": 0.50 },
+      { "id": "dv-015", "ventaId": "venta-008", "productoId": "prod-004", "cantidad": 3, "precioUnitario": 0.50 },
+      { "id": "dv-016", "ventaId": "venta-008", "productoId": "prod-002", "cantidad": 1, "precioUnitario": 2.50 }
+    ]
+  },
+  {
+    "id": "venta-009",
+    "numeroFactura": "FACT-008",
+    "fecha": "2025-06-30T16:45:00Z",
+    "total": 38.00,
+    "esCredito": false,
+    "metodoPago": "Efectivo",
+    "usuarioId": "1",
+    "clienteId": "cli-005",
+    "detalles": [
+      { "id": "dv-014", "ventaId": "venta-008", "productoId": "prod-006", "cantidad": 10, "precioUnitario": 0.75 },
+      { "id": "dv-015", "ventaId": "venta-008", "productoId": "prod-001", "cantidad": 3, "precioUnitario": 0.50 },
+      { "id": "dv-015", "ventaId": "venta-008", "productoId": "prod-003", "cantidad": 8, "precioUnitario": 0.50 },
+      { "id": "dv-016", "ventaId": "venta-008", "productoId": "prod-002", "cantidad": 10, "precioUnitario": 2.50 }
+    ]
+  }
+]

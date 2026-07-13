@@ -1,0 +1,758 @@
+/* NuevaVenta.module.css — estilos pendientes de implementación */
+/* ==========================================================
+   Página
+========================================================== */
+
+.pagina {
+  display: grid;
+  gap: clamp(16px, 2.8%, 24px);
+  max-width: 1100px;
+}
+
+/* ==========================================================
+   Encabezado
+========================================================== */
+
+.encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--color-texto-secundario);
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.encabezado h1 {
+  margin: 0;
+  color: #07140f;
+  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+}
+
+/* ==========================================================
+   Secciones
+========================================================== */
+
+.seccion {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 2.5vw, 24px);
+  background-color: var(--color-fondo-blanco);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-acento-primario);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.seccionCabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tituloSeccion {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-acento-primario);
+}
+
+/* ==========================================================
+   Grillas
+========================================================== */
+
+.grilla2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* ==========================================================
+   Campos
+========================================================== */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label,
+.buscadorProducto label,
+.campoFecha label {
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #3e4b45;
+}
+
+.requerido {
+  color: var(--color-error);
+}
+
+.etiquetaEditable {
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.campo input,
+.campo select,
+.campo textarea,
+.campoFecha input,
+.inputConIcono input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-borde-input);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-fondo-suave);
+  color: var(--color-texto-principal);
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  transition:
+    border-color var(--transicion),
+    box-shadow var(--transicion);
+  box-sizing: border-box;
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 90px;
+  padding: 10px 12px;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus,
+.campoFecha input:focus,
+.inputConIcono input:focus {
+  border-color: var(--color-acento-primario);
+  background-color: var(--color-fondo-blanco);
+  box-shadow: 0 0 0 2px rgba(0, 61, 40, 0.1);
+}
+
+.campo input:disabled,
+.campo select:disabled,
+.campo textarea:disabled,
+.campoFecha input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   Fecha
+========================================================== */
+
+.campoFecha {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+}
+
+/* ==========================================================
+   Buscadores
+========================================================== */
+
+.buscadorProducto,
+.buscadorCliente {
+  display: grid;
+  gap: 10px;
+}
+
+.inputConIcono {
+  position: relative;
+}
+
+.inputConIcono svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-texto-suave);
+  pointer-events: none;
+}
+
+.inputConIcono input {
+  padding-left: 40px;
+}
+
+/* ==========================================================
+   Resultados búsqueda
+========================================================== */
+
+.listaResultados {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.itemResultado {
+  width: 100%;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-fondo-blanco);
+  padding: 12px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  transition:
+    background-color var(--transicion),
+    border-color var(--transicion);
+}
+
+.itemResultado:hover:not(:disabled) {
+  border-color: var(--color-acento-primario);
+  background-color: var(--color-acento-fondo-claro);
+}
+
+.itemResultado:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.itemResultado strong {
+  display: block;
+  color: var(--color-texto-principal);
+  margin-bottom: 4px;
+}
+
+.itemResultado span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-texto-suave);
+}
+
+.itemResultadoDerecha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.conStock {
+  color: var(--color-exito);
+  font-weight: 700;
+}
+
+.sinStock {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* ==========================================================
+   Cliente seleccionado
+========================================================== */
+
+.clienteSeleccionado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 12px 14px;
+
+  border: 1px solid var(--color-acento-primario);
+  border-radius: var(--radio-sm);
+
+  background-color: var(--color-acento-fondo-claro);
+}
+
+.clienteSeleccionado span {
+  flex: 1;
+}
+
+.clienteSeleccionado button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-error);
+}
+
+/* ==========================================================
+   Formularios auxiliares
+========================================================== */
+
+.formClienteRapido {
+  display: grid;
+  gap: 16px;
+}
+
+/* ==========================================================
+   Ayudas y errores
+========================================================== */
+
+.ayuda {
+  font-size: 0.75rem;
+  color: var(--color-texto-suave);
+}
+
+.mensajeError {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+/* ==========================================================
+   Selección de modo (Vendedor)
+========================================================== */
+
+.seleccionModo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.tarjetaModo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+
+  padding: 28px 22px;
+
+  background: var(--color-fondo-blanco);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--transicion),
+    transform var(--transicion),
+    box-shadow var(--transicion);
+}
+
+.tarjetaModo:hover {
+  border-color: var(--color-acento-primario);
+  box-shadow: var(--sombra-tarjeta);
+  transform: translateY(-3px);
+}
+
+.tarjetaModo strong {
+  font-size: 1rem;
+  color: var(--color-acento-primario);
+}
+
+.tarjetaModo p {
+  margin: 0;
+  text-align: center;
+  color: var(--color-texto-secundario);
+  font-size: .9rem;
+}
+
+/* ==========================================================
+   Scanner
+========================================================== */
+
+.scannerFrame {
+  position: relative;
+  width: 100%;
+  max-width: 520px;   /* ancho máximo */
+  height: 220px;      /* en lugar de min-height */
+  margin: 0 auto;     /* centrar */
+
+  overflow: hidden;
+
+  border-radius: var(--radio-sm);
+  border: 2px dashed var(--color-borde-input);
+  background: #111;
+}
+
+.scannerActivo {
+  border-color: var(--color-acento-primario);
+}
+
+.scannerFrame {
+  position: relative;
+  width: 100%;
+  max-width: 520px;   /* ancho máximo */
+  height: 220px;      /* en lugar de min-height */
+  margin: 0 auto;     /* centrar */
+
+  overflow: hidden;
+
+  border-radius: var(--radio-sm);
+  border: 2px dashed var(--color-borde-input);
+  background: #111;
+}
+
+.scannerPlaceholder {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  color: white;
+  text-align: center;
+}
+
+/* ==========================================================
+   Carrito
+========================================================== */
+
+.carrito {
+  display: grid;
+  gap: 10px;
+}
+
+.carritoEncabezado,
+.carritoFila {
+  display: grid;
+  grid-template-columns:
+    minmax(220px,2fr)
+    120px
+    140px
+    120px
+    48px;
+
+  gap: 14px;
+  align-items: center;
+}
+
+.carritoEncabezado {
+  padding: 0 12px;
+  font-size: .75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--color-texto-secundario);
+}
+
+.carritoFila {
+  padding: 12px;
+
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+
+  background: var(--color-fondo-blanco);
+}
+
+.carritoNombreProducto {
+  font-weight: 700;
+}
+
+.centrado {
+  text-align: center;
+}
+
+.alineadoDerecha {
+  text-align: right;
+}
+
+/* ==========================================================
+   Cantidad
+========================================================== */
+
+.controlCantidad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.controlCantidad button {
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid var(--color-borde-input);
+  background: var(--color-fondo-blanco);
+
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: bold;
+
+  transition: background-color var(--transicion);
+}
+
+.controlCantidad button:hover:not(:disabled) {
+  background: var(--color-acento-fondo-claro);
+}
+
+.controlCantidad button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.controlCantidad input {
+  width: 56px;
+  height: 34px;
+
+  border-top: 1px solid var(--color-borde-input);
+  border-bottom: 1px solid var(--color-borde-input);
+  border-left: none;
+  border-right: none;
+
+  text-align: center;
+  font: inherit;
+}
+
+/* ==========================================================
+   Botón quitar
+========================================================== */
+
+.botonQuitar {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: var(--radio-sm);
+
+  background: transparent;
+
+  color: var(--color-error);
+
+  cursor: pointer;
+
+  transition: background-color var(--transicion);
+}
+
+.botonQuitar:hover:not(:disabled) {
+  background: var(--color-error-fondo);
+}
+
+/* ==========================================================
+   Métodos
+========================================================== */
+
+.grupoMetodos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.botonMetodo {
+  padding: 10px 18px;
+
+  border: 1px solid var(--color-borde-input);
+  border-radius: 999px;
+
+  background: var(--color-fondo-blanco);
+
+  cursor: pointer;
+
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+
+  transition:
+    background-color var(--transicion),
+    border-color var(--transicion);
+}
+
+.botonMetodo:hover:not(:disabled) {
+  background: var(--color-acento-fondo-claro);
+}
+
+.botonMetodoActivo {
+  background: var(--color-acento-primario);
+  color: white;
+  border-color: var(--color-acento-primario);
+}
+
+/* ==========================================================
+   Total
+========================================================== */
+
+.seccionTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 20px;
+
+  padding: 20px 24px;
+
+  border-radius: var(--radio-sm);
+
+  background: var(--color-fondo-blanco);
+
+  border: 1px solid var(--color-borde);
+
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.totalVenta {
+  display: flex;
+  flex-direction: column;
+}
+
+.totalVenta span {
+  font-size: .85rem;
+  color: var(--color-texto-secundario);
+}
+
+.totalVenta strong {
+  font-size: clamp(1.5rem,3vw,2rem);
+  color: var(--color-acento-primario);
+}
+
+/* ==========================================================
+   Botones
+========================================================== */
+
+.botonPrimario,
+.botonConfirmar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 0 24px;
+
+  border: none;
+  border-radius: var(--radio-sm);
+
+  background: var(--color-acento-primario);
+  color: white;
+
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 900;
+
+  cursor: pointer;
+
+  transition: background-color var(--transicion);
+}
+
+.botonPrimario:hover:not(:disabled),
+.botonConfirmar:hover:not(:disabled) {
+  background: var(--color-acento-hover);
+}
+
+.botonPrimario:disabled,
+.botonConfirmar:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.botonSecundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 0 20px;
+
+  border: 1px solid var(--color-borde-input);
+  border-radius: var(--radio-sm);
+
+  background: var(--color-fondo-blanco);
+
+  color: var(--color-acento-primario);
+
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 900;
+
+  cursor: pointer;
+
+  transition: background-color var(--transicion);
+}
+
+.botonSecundario:hover:not(:disabled) {
+  background: var(--color-acento-fondo-claro);
+}
+
+.botonSecundario:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   Responsive
+========================================================== */
+
+@media (max-width:900px){
+
+    .carritoEncabezado{
+        display:none;
+    }
+
+    .carritoFila{
+        grid-template-columns:1fr;
+        gap:12px;
+        text-align:left;
+    }
+
+    .centrado,
+    .alineadoDerecha{
+        text-align:left;
+    }
+
+    .controlCantidad{
+        justify-content:flex-start;
+    }
+
+    .seccionTotal{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .botonConfirmar{
+        width:100%;
+    }
+
+}
+
+@media (max-width:640px){
+
+    .grilla2{
+        grid-template-columns:1fr;
+    }
+
+    .grupoMetodos{
+        flex-direction:column;
+    }
+
+    .botonMetodo{
+        width:100%;
+        justify-content:center;
+    }
+
+    .seleccionModo{
+        grid-template-columns:1fr;
+    }
+
+}
+
+.scannerFrame video,
+.scannerFrame canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

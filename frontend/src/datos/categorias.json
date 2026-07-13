@@ -1,0 +1,7 @@
+[
+  { "id": "cat-001", "nombre": "Bebidas", "descripcion": "Hidratación paara miembros de la universidad" },
+  { "id": "cat-002", "nombre": "Snacks",       "descripcion": "Productos ligeros para alimentar a la comunidad" },
+  { "id": "cat-003", "nombre": "Agricola",   "descripcion": "Insumos traidos desde la finca de la universidad" },
+  { "id": "cat-004", "nombre": "Postres",    "descripcion": "Productos para quitar antojos" },
+  { "id": "cat-005", "nombre": "Lacteos",          "descripcion": "Bebidas lacteas como yogurt, leche y demas" }
+]

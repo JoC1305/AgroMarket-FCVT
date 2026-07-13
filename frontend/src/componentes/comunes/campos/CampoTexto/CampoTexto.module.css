@@ -1,0 +1,63 @@
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #3e4b45;
+}
+
+.requerido {
+  color: var(--color-error);
+}
+
+.input {
+  min-height: 40px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--color-borde-input);
+  border-radius: var(--radio-sm);
+  background-color: var(--color-fondo-suave);
+  color: var(--color-texto-principal);
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color var(--transicion);
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: var(--color-texto-suave);
+}
+
+.input:focus {
+  border-color: var(--color-acento-primario);
+  background-color: var(--color-fondo-blanco);
+  box-shadow: 0 0 0 2px rgba(0, 61, 40, 0.1);
+}
+
+.input:disabled {
+  background-color: var(--color-fondo-app);
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+
+.inputError {
+  border-color: var(--color-error);
+}
+
+.inputError:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 2px rgba(194, 71, 62, 0.12);
+}
+
+.mensajeError {
+  font-size: 0.75rem;
+  color: var(--color-error);
+  font-weight: 700;
+}
