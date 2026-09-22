@@ -18,7 +18,12 @@ public sealed class ObtenerProductosQueryHandler : IQueryHandler<ObtenerProducto
         CancellationToken cancellationToken = default
     )
     {
-        var productos = await repositorioProducto.ObtenerTodosAsync(cancellationToken);
+        var productos = await repositorioProducto.BuscarAsync(
+            query.CodigoBarras,
+            query.Nombre,
+            query.IncluirInactivos,
+            cancellationToken
+        );
         var resultado = productos
             .Select(producto => new ProductoDto(
                 producto.Id,

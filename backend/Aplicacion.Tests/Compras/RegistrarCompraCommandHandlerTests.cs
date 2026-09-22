@@ -59,6 +59,11 @@ public sealed class RegistrarCompraCommandHandlerTests
         {
             return Task.FromResult(Compras.FirstOrDefault(compra => compra.Id == id));
         }
+
+        public Task<IReadOnlyCollection<Compra>> ObtenerTodasAsync(Guid? proveedorId, bool incluirAnuladas, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyCollection<Compra>>(Compras);
+        }
     }
 
     private sealed class RepositorioProductoFake : IRepositorioProducto
@@ -86,9 +91,24 @@ public sealed class RegistrarCompraCommandHandlerTests
             return Task.FromResult<IReadOnlyCollection<Producto>>(productos);
         }
 
+        public Task<Producto?> ObtenerPorCodigoBarrasAsync(string codigoBarras, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(productos.FirstOrDefault(producto => producto.Codigo_Barras == codigoBarras));
+        }
+
+        public Task<IReadOnlyCollection<Producto>> BuscarAsync(string? codigoBarras, string? nombre, bool incluirInactivos, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyCollection<Producto>>(productos);
+        }
+
         public Task<bool> ExisteCodigoBarrasAsync(string codigoBarras, CancellationToken cancellationToken = default)
         {
             return Task.FromResult(productos.Any(producto => producto.Codigo_Barras == codigoBarras));
+        }
+
+        public Task<bool> ExisteOtroConCodigoBarrasAsync(string codigoBarras, Guid productoId, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(productos.Any(producto => producto.Codigo_Barras == codigoBarras && producto.Id != productoId));
         }
     }
 

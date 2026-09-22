@@ -43,6 +43,14 @@ public class Pedido
         Estado = EstadoPedido.Entregado;
     }
 
+    public void ActualizarFechaEsperada(DateTime fechaEsperada)
+    {
+        if (Estado == EstadoPedido.Entregado) throw new InvalidOperationException("Un pedido entregado no puede modificarse.");
+        if (fechaEsperada.Date < DateTime.UtcNow.Date) throw new ArgumentException("La fecha esperada no puede estar en el pasado.", nameof(fechaEsperada));
+        FechaEsperada = fechaEsperada;
+        Estado = EstadoPedido.Pendiente;
+    }
+
     public void MarcarComoAtrasado(DateTime fechaReferencia)
     {
         if (Estado == EstadoPedido.Entregado)

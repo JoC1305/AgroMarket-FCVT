@@ -6,7 +6,6 @@
 node_modules/
 
 # IDE / Editor configuration files
-.vscode/
 .idea/
 *.suo
 *.user
@@ -23,3 +22,4 @@ Thumbs.db
 
 # Logs
 *.log
+config.bat

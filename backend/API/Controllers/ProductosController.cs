@@ -1,6 +1,10 @@
 using Aplicacion.Comun.CQRS;
 using Aplicacion.Comun.Resultados;
 using Aplicacion.Productos.CrearProducto;
+using Aplicacion.Productos.ActualizarProducto;
+using Aplicacion.Productos.AjustarStock;
+using Aplicacion.Productos.EliminarProducto;
+using Aplicacion.Productos.ObtenerProducto;
 using Aplicacion.Productos.ObtenerProductos;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,13 +30,62 @@ public sealed class ProductosController : ControllerBase
 
     [HttpGet]
     public async Task<IResult> ObtenerTodos(
+        [FromQuery] string? codigoBarras,
+        [FromQuery] string? nombre,
+        [FromQuery] bool incluirInactivos,
         IQueryHandler<ObtenerProductosQuery, IReadOnlyCollection<ProductoDto>> handler,
         CancellationToken cancellationToken
     )
     {
-        var result = await handler.Handle(new ObtenerProductosQuery(), cancellationToken);
+        var result = await handler.Handle(new ObtenerProductosQuery(codigoBarras, nombre, incluirInactivos), cancellationToken);
 
         return result.EsExitoso ? Results.Ok(result.Valor) : CrearRespuestaError(result);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<IResult> ObtenerPorId(
+        Guid id,
+        IQueryHandler<ObtenerProductoQuery, ProductoDto> handler,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await handler.Handle(new ObtenerProductoQuery(id), cancellationToken);
+        return result.EsExitoso ? Results.Ok(result.Valor) : Results.NotFound(new { result.Error.Codigo, result.Error.Mensaje });
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IResult> Actualizar(
+        Guid id,
+        ActualizarProductoCommand command,
+        ICommandHandler<ActualizarProductoCommand> handler,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await handler.Handle(command with { Id = id }, cancellationToken);
+        return result.EsExitoso ? Results.NoContent() : CrearRespuestaError(result);
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IResult> Eliminar(
+        Guid id,
+        ICommandHandler<EliminarProductoCommand> handler,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await handler.Handle(new EliminarProductoCommand(id), cancellationToken);
+        return result.EsExitoso ? Results.NoContent() : CrearRespuestaError(result);
+    }
+
+    [HttpPost("{id:guid}/ajustes-stock")]
+    public async Task<IResult> AjustarStock(
+        Guid id,
+        AjustarStockCommand command,
+        ICommandHandler<AjustarStockCommand> handler,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await handler.Handle(command with { ProductoId = id }, cancellationToken);
+        return result.EsExitoso ? Results.NoContent() : CrearRespuestaError(result);
     }
 
     private static IResult CrearRespuestaError(Result result)

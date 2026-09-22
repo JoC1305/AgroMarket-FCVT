@@ -18,6 +18,7 @@ public class Venta
     public MetodoPago MetodoPago { get; private set; }
 
     public Guid UsuarioId { get; private set; }
+    public EstadoVenta Estado { get; private set; }
 
     public ICollection<DetalleVenta> Detalles { get; private set; } = new List<DetalleVenta>();
 
@@ -46,6 +47,7 @@ public class Venta
         EsCredito = esCredito;
         MetodoPago = metodoPago;
         UsuarioId = usuarioId;
+        Estado = EstadoVenta.EnProceso;
         Detalles = new List<DetalleVenta>();
     }
 
@@ -74,5 +76,22 @@ public class Venta
     public void LimpiarEventosDominio()
     {
         eventosDominio.Clear();
+    }
+
+    public void Actualizar(MetodoPago metodoPago, bool? esCredito, IReadOnlyCollection<(Guid ProductoId, int Cantidad, decimal PrecioUnitario)> detalles)
+    {
+        if (Estado == EstadoVenta.Cancelada) throw new InvalidOperationException("Una venta cancelada no puede modificarse.");
+        if (!Enum.IsDefined(typeof(MetodoPago), metodoPago)) throw new ArgumentException("El metodo de pago no es valido.", nameof(metodoPago));
+        if (metodoPago == MetodoPago.Credito && esCredito != true) throw new ArgumentException("Una venta a credito debe marcarse como credito.", nameof(esCredito));
+        if (detalles.Count == 0) throw new ArgumentException("La venta debe tener al menos un detalle.", nameof(detalles));
+        MetodoPago = metodoPago; EsCredito = esCredito; Detalles.Clear(); Total = 0;
+        foreach (var detalle in detalles) AgregarDetalle(detalle.ProductoId, detalle.Cantidad, detalle.PrecioUnitario);
+    }
+
+    public void CambiarEstado(EstadoVenta estado)
+    {
+        if (!Enum.IsDefined(typeof(EstadoVenta), estado)) throw new ArgumentException("El estado de venta no es valido.", nameof(estado));
+        if (Estado == EstadoVenta.Cancelada && estado != EstadoVenta.Cancelada) throw new InvalidOperationException("Una venta cancelada no puede reabrirse.");
+        Estado = estado;
     }
 }

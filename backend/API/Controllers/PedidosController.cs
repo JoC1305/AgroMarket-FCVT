@@ -1,0 +1,4 @@
+using Aplicacion.Comun.CQRS; using Aplicacion.Pedidos.CrearPedido; using Aplicacion.Pedidos.ObtenerPedidos; using Microsoft.AspNetCore.Mvc;
+namespace Api.Controllers;
+[ApiController, Route("api/pedidos")] public sealed class PedidosController : ControllerBase
+{ [HttpPost] public async Task<IResult> Crear(CrearPedidoCommand c, ICommandHandler<CrearPedidoCommand, Guid> h, CancellationToken ct) { var r = await h.Handle(c, ct); return r.EsExitoso ? Results.Created($"/api/pedidos/{r.Valor}", new { Id = r.Valor }) : Results.BadRequest(new { r.Error.Codigo, r.Error.Mensaje }); } [HttpGet] public async Task<IResult> ObtenerTodos([FromQuery] Guid? proveedorId, IQueryHandler<ObtenerPedidosQuery, IReadOnlyCollection<PedidoDto>> h, CancellationToken ct) { var r = await h.Handle(new(proveedorId), ct); return Results.Ok(r.Valor); } }

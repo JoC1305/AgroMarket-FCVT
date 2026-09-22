@@ -1,0 +1,4 @@
+using Aplicacion.Abstracciones.Persistencia; using Aplicacion.Comun.CQRS; using Aplicacion.Comun.Resultados;
+namespace Aplicacion.Ventas.ObtenerVentas;
+public sealed class ObtenerVentasQueryHandler(IRepositorioVenta repositorio) : IQueryHandler<ObtenerVentasQuery, IReadOnlyCollection<VentaDto>>
+{ public async Task<Result<IReadOnlyCollection<VentaDto>>> Handle(ObtenerVentasQuery q, CancellationToken ct = default) => Result<IReadOnlyCollection<VentaDto>>.Exito((await repositorio.ObtenerTodasAsync(q.UsuarioId, q.IncluirCanceladas, ct)).Select(Mapear).ToArray()); public static VentaDto Mapear(Dominio.Entidades.Ventas.Venta x) => new(x.Id,x.UsuarioId,x.Fecha,x.Total,x.EsCredito,x.MetodoPago.ToString(),x.Estado.ToString(),x.Detalles.Select(d => new DetalleVentaDto(d.ProductoId,d.Cantidad,d.PrecioUnitario,d.Subtotal)).ToArray()); }

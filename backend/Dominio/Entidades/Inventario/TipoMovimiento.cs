@@ -4,4 +4,6 @@ public enum TipoMovimiento
 {
     Entrada,
     Salida,
+    AjusteEntrada,
+    AjusteSalida,
 }

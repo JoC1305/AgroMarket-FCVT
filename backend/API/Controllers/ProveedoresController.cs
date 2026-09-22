@@ -1,0 +1,4 @@
+using Aplicacion.Comun.CQRS; using Aplicacion.Proveedores.CrearProveedor; using Aplicacion.Proveedores.ObtenerProveedores; using Microsoft.AspNetCore.Mvc;
+namespace Api.Controllers;
+[ApiController, Route("api/proveedores")] public sealed class ProveedoresController : ControllerBase
+{ [HttpPost] public async Task<IResult> Crear(CrearProveedorCommand c, ICommandHandler<CrearProveedorCommand, Guid> h, CancellationToken ct) { var r = await h.Handle(c, ct); return r.EsExitoso ? Results.Created($"/api/proveedores/{r.Valor}", new { Id = r.Valor }) : Results.BadRequest(new { r.Error.Codigo, r.Error.Mensaje }); } [HttpGet] public async Task<IResult> ObtenerTodos([FromQuery] bool incluirInactivos, IQueryHandler<ObtenerProveedoresQuery, IReadOnlyCollection<ProveedorDto>> h, CancellationToken ct) { var r = await h.Handle(new(incluirInactivos), ct); return Results.Ok(r.Valor); } }

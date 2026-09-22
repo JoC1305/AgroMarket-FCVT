@@ -4,6 +4,7 @@ using Dominio.Entidades.Contabilidad;
 using Dominio.Entidades.Creditos;
 using Dominio.Entidades.Inventario;
 using Dominio.Entidades.Ventas;
+using Dominio.Entidades.Proveedores;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infraestructura.Persistencia;
@@ -28,6 +29,8 @@ public sealed class ContextoDb : DbContext
     public DbSet<Compra> Compras => Set<Compra>();
 
     public DbSet<DetalleCompra> DetallesCompra => Set<DetalleCompra>();
+    public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+    public DbSet<Pedido> Pedidos => Set<Pedido>();
 
     public DbSet<Credito> Creditos => Set<Credito>();
 
@@ -77,6 +80,7 @@ public sealed class ContextoDb : DbContext
             entity.Ignore(venta => venta.EventosDominio);
             entity.Property(venta => venta.Total).HasPrecision(12, 2);
             entity.Property(venta => venta.MetodoPago).HasConversion<string>().HasMaxLength(40);
+            entity.Property(venta => venta.Estado).HasConversion<string>().HasMaxLength(20);
             entity.HasMany(venta => venta.Detalles).WithOne().HasForeignKey(detalle => detalle.VentaId).OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -94,7 +98,25 @@ public sealed class ContextoDb : DbContext
             entity.ToTable("Compras");
             entity.HasKey(compra => compra.Id);
             entity.Property(compra => compra.Total).HasPrecision(12, 2);
+            entity.Property(compra => compra.Estado).HasConversion<string>().HasMaxLength(20);
             entity.HasMany(compra => compra.Detalles).WithOne().HasForeignKey(detalle => detalle.CompraId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Proveedor>(entity =>
+        {
+            entity.ToTable("Proveedores");
+            entity.HasKey(proveedor => proveedor.Id);
+            entity.Property(proveedor => proveedor.Nombre).HasMaxLength(160).IsRequired();
+            entity.Property(proveedor => proveedor.Telefono).HasMaxLength(40);
+            entity.Property(proveedor => proveedor.Correo).HasMaxLength(160);
+        });
+
+        modelBuilder.Entity<Pedido>(entity =>
+        {
+            entity.ToTable("Pedidos");
+            entity.HasKey(pedido => pedido.Id);
+            entity.Property(pedido => pedido.Estado).HasConversion<string>().HasMaxLength(20);
+            entity.HasOne<Proveedor>().WithMany().HasForeignKey(pedido => pedido.ProveedorId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<DetalleCompra>(entity =>

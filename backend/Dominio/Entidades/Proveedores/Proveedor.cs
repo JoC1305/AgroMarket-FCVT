@@ -9,6 +9,7 @@ public class Proveedor
     public string Telefono { get; private set; } = string.Empty;
 
     public string Correo { get; private set; } = string.Empty;
+    public bool Activo { get; private set; }
 
     private Proveedor(string nombre, string? telefono, string? correo)
     {
@@ -16,6 +17,7 @@ public class Proveedor
         Nombre = ValidarTextoObligatorio(nombre, nameof(nombre));
         Telefono = telefono?.Trim() ?? string.Empty;
         Correo = correo?.Trim() ?? string.Empty;
+        Activo = true;
     }
 
     public static Proveedor Crear(string nombre, string? telefono = null, string? correo = null)
@@ -28,6 +30,14 @@ public class Proveedor
         Telefono = telefono?.Trim() ?? string.Empty;
         Correo = correo?.Trim() ?? string.Empty;
     }
+
+    public void Actualizar(string nombre, string? telefono, string? correo)
+    {
+        Nombre = ValidarTextoObligatorio(nombre, nameof(nombre));
+        ActualizarContacto(telefono, correo);
+    }
+
+    public void Desactivar() => Activo = false;
 
     private static string ValidarTextoObligatorio(string valor, string parametro)
     {

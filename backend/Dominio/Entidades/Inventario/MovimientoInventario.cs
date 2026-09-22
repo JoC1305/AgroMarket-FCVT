@@ -52,4 +52,33 @@ public class MovimientoInventario
     {
         return new MovimientoInventario(productoId, TipoMovimiento.Salida, cantidad, fecha ?? DateTime.UtcNow, observacion);
     }
+
+    public static MovimientoInventario CrearAjuste(
+        Guid productoId,
+        TipoAjusteStock tipo,
+        int cantidad,
+        string motivo,
+        DateTime? fecha = null
+    )
+    {
+        if (string.IsNullOrWhiteSpace(motivo))
+        {
+            throw new ArgumentException("El motivo del ajuste es obligatorio.", nameof(motivo));
+        }
+
+        var tipoMovimiento = tipo switch
+        {
+            TipoAjusteStock.Entrada => TipoMovimiento.AjusteEntrada,
+            TipoAjusteStock.Salida => TipoMovimiento.AjusteSalida,
+            _ => throw new ArgumentException("El tipo de ajuste no es valido.", nameof(tipo)),
+        };
+
+        return new MovimientoInventario(
+            productoId,
+            tipoMovimiento,
+            cantidad,
+            fecha ?? DateTime.UtcNow,
+            $"Ajuste de inventario: {motivo.Trim()}"
+        );
+    }
 }

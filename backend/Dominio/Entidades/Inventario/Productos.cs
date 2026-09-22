@@ -32,44 +32,11 @@ public class Producto
         Guid idCategoria
     )
     {
-        if (string.IsNullOrWhiteSpace(codigoBarras))
-        {
-            throw new ArgumentException("El codigo de barras no puede estar vacio.", nameof(codigoBarras));
-        }
-
-        if (string.IsNullOrWhiteSpace(nombre))
-        {
-            throw new ArgumentException("El nombre no puede estar vacio.", nameof(nombre));
-        }
-
-        if (precioCompra <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(precioCompra), "El precio de compra debe ser mayor que cero.");
-        }
-
-        if (precioVenta <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(precioVenta), "El precio de venta debe ser mayor que cero.");
-        }
-
-        if (precioVenta < precioCompra)
-        {
-            throw new ArgumentException("El precio de venta no puede ser menor que el precio de compra.", nameof(precioVenta));
-        }
+        ValidarDatos(codigoBarras, nombre, precioCompra, precioVenta, stockMinimo, idCategoria);
 
         if (stock < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(stock), "El stock no puede ser negativo.");
-        }
-
-        if (stockMinimo < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(stockMinimo), "El stock minimo no puede ser negativo.");
-        }
-
-        if (idCategoria == Guid.Empty)
-        {
-            throw new ArgumentException("La categoria es obligatoria.", nameof(idCategoria));
         }
 
         Id = Guid.NewGuid();
@@ -144,5 +111,89 @@ public class Producto
     public void Desactivar()
     {
         Activo = false;
+    }
+
+    public void AjustarStock(TipoAjusteStock tipo, int cantidad)
+    {
+        if (!Enum.IsDefined(typeof(TipoAjusteStock), tipo))
+        {
+            throw new ArgumentException("El tipo de ajuste no es valido.", nameof(tipo));
+        }
+
+        if (tipo == TipoAjusteStock.Entrada)
+        {
+            AumentarStock(cantidad);
+            return;
+        }
+
+        DisminuirStock(cantidad);
+    }
+
+    public void Actualizar(
+        string codigoBarras,
+        string nombre,
+        decimal precioCompra,
+        decimal precioVenta,
+        Guid idCategoria,
+        string? descripcion,
+        int stockMinimo,
+        bool activo
+    )
+    {
+        ValidarDatos(codigoBarras, nombre, precioCompra, precioVenta, stockMinimo, idCategoria);
+
+        Codigo_Barras = codigoBarras.Trim();
+        Nombre = nombre.Trim();
+        PrecioCompra = precioCompra;
+        PrecioVenta = precioVenta;
+        IdCategoria = idCategoria;
+        Descripcion = descripcion?.Trim() ?? string.Empty;
+        StockMinimo = stockMinimo;
+        Activo = activo;
+    }
+
+    private static void ValidarDatos(
+        string codigoBarras,
+        string nombre,
+        decimal precioCompra,
+        decimal precioVenta,
+        int stockMinimo,
+        Guid idCategoria
+    )
+    {
+        if (string.IsNullOrWhiteSpace(codigoBarras))
+        {
+            throw new ArgumentException("El codigo de barras no puede estar vacio.", nameof(codigoBarras));
+        }
+
+        if (string.IsNullOrWhiteSpace(nombre))
+        {
+            throw new ArgumentException("El nombre no puede estar vacio.", nameof(nombre));
+        }
+
+        if (precioCompra <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(precioCompra), "El precio de compra debe ser mayor que cero.");
+        }
+
+        if (precioVenta <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(precioVenta), "El precio de venta debe ser mayor que cero.");
+        }
+
+        if (precioVenta < precioCompra)
+        {
+            throw new ArgumentException("El precio de venta no puede ser menor que el precio de compra.", nameof(precioVenta));
+        }
+
+        if (stockMinimo < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(stockMinimo), "El stock minimo no puede ser negativo.");
+        }
+
+        if (idCategoria == Guid.Empty)
+        {
+            throw new ArgumentException("La categoria es obligatoria.", nameof(idCategoria));
+        }
     }
 }

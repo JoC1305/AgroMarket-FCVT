@@ -22,4 +22,9 @@ public sealed class RepositorioVenta : IRepositorioVenta
     {
         return contextoDb.Ventas.Include(venta => venta.Detalles).FirstOrDefaultAsync(venta => venta.Id == id, cancellationToken);
     }
+
+    public async Task<IReadOnlyCollection<Venta>> ObtenerTodasAsync(Guid? usuarioId, bool incluirCanceladas, CancellationToken cancellationToken = default)
+    {
+        return await contextoDb.Ventas.AsNoTracking().Include(x => x.Detalles).Where(x => (!usuarioId.HasValue || x.UsuarioId == usuarioId) && (incluirCanceladas || x.Estado != EstadoVenta.Cancelada)).OrderByDescending(x => x.Fecha).ToArrayAsync(cancellationToken);
+    }
 }

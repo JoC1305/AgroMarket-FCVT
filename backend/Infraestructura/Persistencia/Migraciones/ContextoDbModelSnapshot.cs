@@ -49,6 +49,11 @@ namespace Infraestructura.Persistencia.Migraciones
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone");
 
@@ -93,6 +98,33 @@ namespace Infraestructura.Persistencia.Migraciones
                     b.HasIndex("ProductoId");
 
                     b.ToTable("DetallesCompra", (string)null);
+                });
+
+            modelBuilder.Entity("Dominio.Entidades.Compras.Pedido", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("FechaEsperada")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProveedorId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProveedorId");
+
+                    b.ToTable("Pedidos", (string)null);
                 });
 
             modelBuilder.Entity("Dominio.Entidades.Contabilidad.AsientoContable", b =>
@@ -303,6 +335,35 @@ namespace Infraestructura.Persistencia.Migraciones
                     b.ToTable("Productos", (string)null);
                 });
 
+            modelBuilder.Entity("Dominio.Entidades.Proveedores.Proveedor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Correo")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Telefono")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Proveedores", (string)null);
+                });
+
             modelBuilder.Entity("Dominio.Entidades.Ventas.DetalleVenta", b =>
                 {
                     b.Property<Guid>("Id")
@@ -340,6 +401,11 @@ namespace Infraestructura.Persistencia.Migraciones
                     b.Property<bool?>("EsCredito")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone");
 
@@ -371,6 +437,15 @@ namespace Infraestructura.Persistencia.Migraciones
                     b.HasOne("Dominio.Entidades.Inventario.Producto", null)
                         .WithMany()
                         .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Entidades.Compras.Pedido", b =>
+                {
+                    b.HasOne("Dominio.Entidades.Proveedores.Proveedor", null)
+                        .WithMany()
+                        .HasForeignKey("ProveedorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
