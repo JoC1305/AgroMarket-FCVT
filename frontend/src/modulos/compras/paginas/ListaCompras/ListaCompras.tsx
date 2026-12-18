@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../../hooks/useAuth'
 import { usePermiso } from '../../../../hooks/usePermiso'
@@ -16,9 +16,8 @@ import { Icono } from '../../../../componentes/comunes/Icono/Icono'
 import { Modal } from '../../../../componentes/comunes/Modal/Modal'
 import { FiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
 import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacion'
-import comprasData    from '../../../../datos/compras.json'
-import productosData  from '../../../../datos/productos.json'
-import proveedoresData from '../../../../datos/proveedores.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './ListaCompras.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -41,19 +40,18 @@ const etiquetaEstado: Record<EstadoCompra, string> = {
   [EstadoCompra.Cancelado]:  'Cancelado',
 }
 
+// Transiciones que acepta el backend (CU-07): Pendiente -> Entregado | Cancelado, Entregado -> Cancelado
+const transicionesPermitidas: Record<EstadoCompra, EstadoCompra[]> = {
+  [EstadoCompra.Pendiente]: [EstadoCompra.Pendiente, EstadoCompra.Entregado, EstadoCompra.Cancelado],
+  [EstadoCompra.Entregado]: [EstadoCompra.Entregado, EstadoCompra.Cancelado],
+  [EstadoCompra.Cancelado]: [EstadoCompra.Cancelado],
+}
+
 const colorEstado: Record<EstadoCompra, string> = {
   [EstadoCompra.Pendiente]: estilos.badgePendiente,
   [EstadoCompra.Entregado]: estilos.badgeEntregado,
   [EstadoCompra.Cancelado]: estilos.badgeCancelado,
 }
-
-/* Mapas de acceso rápido */
-const productoPorId: Record<string, Producto> = Object.fromEntries(
-  (productosData as Producto[]).map(p => [p.id, p])
-)
-const proveedorPorId: Record<string, Proveedor> = Object.fromEntries(
-  (proveedoresData as Proveedor[]).map(p => [p.id, p])
-)
 
 /* ------------------------------------------------------------------ */
 /*  Componente principal                                               */
@@ -64,11 +62,20 @@ export function ListaCompras() {
   const { mostrarNotificacion } = useNotificacion()
   const puedeCrear    = usePermiso('compras', 'crear')
   const puedeCambiarEstado = usePermiso('compras', 'cambiarEstado')
+  const puedeEditar   = usePermiso('compras', 'editar')
   const puedeEliminar = usePermiso('compras', 'eliminar')
   const esAdmin       = usuario?.rol === RolUsuario.Administrador
 
-  /* ---- Estado local ---- */
-  const [compras, setCompras] = useState<Compra[]>(comprasData as unknown as Compra[])
+  /* ---- Datos desde la API ---- */
+  const datos = useColecciones(['compras', 'productos', 'proveedores'])
+  const [compras, setCompras] = useState<Compra[]>([])
+  useEffect(() => setCompras(datos.compras), [datos.compras])
+
+  /* Mapas de acceso rápido */
+  const productoPorId: Record<string, Producto> = useMemo(
+    () => Object.fromEntries(datos.productos.map(p => [p.id, p])), [datos.productos])
+  const proveedorPorId: Record<string, Proveedor> = useMemo(
+    () => Object.fromEntries(datos.proveedores.map(p => [p.id, p])), [datos.proveedores])
 
   /* ---- Filtro de período ---- */
   const { filtroEstado, setFiltroEstado, datosFiltrados: _comprasPeriodo } =
@@ -92,7 +99,7 @@ export function ListaCompras() {
       const matchEstado = estadoFiltro === 'todos' || c.estado === estadoFiltro
       return matchBusqueda && matchEstado
     })
-  }, [comprasPeriodo, busqueda, estadoFiltro])
+  }, [comprasPeriodo, busqueda, estadoFiltro, proveedorPorId, productoPorId])
 
   /* ---- Paginación ---- */
   const paginacion = usePaginacion(comprasFiltradas, 10)
@@ -119,20 +126,25 @@ export function ListaCompras() {
     try {
       const actualizada = await compraServicio.cambiarEstado(id, estado)
       setCompras(prev => prev.map(c => c.id === id ? actualizada : c))
-      mostrarNotificacion(`Estado actualizado a "${etiquetaEstado[estado]}"`, 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo actualizar el estado', 'error')
+      mostrarNotificacion(
+        estado === EstadoCompra.Entregado
+          ? 'Compra entregada: el stock se actualizó en el inventario'
+          : `Estado actualizado a "${etiquetaEstado[estado]}"`,
+        'exito',
+      )
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo actualizar el estado'), 'error')
     }
   }
 
   /* ---- Eliminar ---- */
   async function eliminarCompra(id: string) {
     try {
-      await compraServicio.eliminar(id)
-      setCompras(prev => prev.filter(c => c.id !== id))
-      mostrarNotificacion('Compra eliminada', 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo eliminar la compra', 'error')
+      const cancelada = await compraServicio.eliminar(id).then(() => compraServicio.obtenerPorId(id))
+      setCompras(prev => prev.map(c => c.id === id ? cancelada : c))
+      mostrarNotificacion('Compra cancelada', 'exito')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo cancelar la compra'), 'error')
     } finally {
       setConfirmarElim(null)
     }
@@ -309,13 +321,13 @@ export function ListaCompras() {
                           {/* Estado con selector — solo primera fila */}
                           <div className={`${estilos.centro} ${!esPrimera ? estilos.celdaVacia : ''}`}>
                             {esPrimera && (
-                              puedeCambiarEstado ? (
+                              puedeCambiarEstado && compra.estado !== EstadoCompra.Cancelado ? (
                                 <select
                                   className={`${estilos.selectorEstado} ${colorEstado[compra.estado]}`}
                                   value={compra.estado}
                                   onChange={e => cambiarEstado(compra.id, e.target.value as EstadoCompra)}
                                 >
-                                  {Object.values(EstadoCompra).map(est => (
+                                  {transicionesPermitidas[compra.estado].map(est => (
                                     <option key={est} value={est}>{etiquetaEstado[est]}</option>
                                   ))}
                                 </select>
@@ -349,19 +361,21 @@ export function ListaCompras() {
                                 >
                                   <Icono nombre="ojo" tamano={15} />
                                 </button>
-                                <button
-                                  type="button"
-                                  className={estilos.botonAccion}
-                                  title="Editar"
-                                  onClick={() => navegar(RUTAS.comprasEditar(compra.id))}
-                                >
-                                  <Icono nombre="editar" tamano={15} />
-                                </button>
-                                {puedeEliminar && esAdmin && (
+                                {puedeEditar && compra.estado === EstadoCompra.Pendiente && (
+                                  <button
+                                    type="button"
+                                    className={estilos.botonAccion}
+                                    title="Editar"
+                                    onClick={() => navegar(RUTAS.comprasEditar(compra.id))}
+                                  >
+                                    <Icono nombre="editar" tamano={15} />
+                                  </button>
+                                )}
+                                {puedeEliminar && esAdmin && compra.estado !== EstadoCompra.Cancelado && (
                                   <button
                                     type="button"
                                     className={`${estilos.botonAccion} ${estilos.botonEliminar}`}
-                                    title="Eliminar"
+                                    title="Cancelar compra"
                                     onClick={() => setConfirmarElim(compra)}
                                   >
                                     <Icono nombre="eliminar" tamano={15} />
@@ -433,16 +447,20 @@ export function ListaCompras() {
       {/* ---- Modal confirmar eliminar ---- */}
       <Modal
         abierto={confirmarElim !== null}
-        titulo="Confirmar eliminación"
+        titulo="Cancelar compra"
         onCerrar={() => setConfirmarElim(null)}
         ancho="pequeno"
       >
         {confirmarElim && (
           <div className={estilos.confirmarElim}>
-            <p>¿Eliminar la compra <strong>{confirmarElim.id}</strong> del {formatearFecha(confirmarElim.fecha)}?</p>
+            <p>
+              ¿Cancelar la compra del {formatearFecha(confirmarElim.fecha)} a{' '}
+              <strong>{proveedorPorId[confirmarElim.proveedorId]?.nombre ?? 'proveedor'}</strong>?
+              {confirmarElim.estado === EstadoCompra.Entregado && ' La mercadería ingresada se descontará del inventario.'}
+            </p>
             <div className={estilos.botonesConfirmar}>
-              <button type="button" className={estilos.botonSecundario} onClick={() => setConfirmarElim(null)}>Cancelar</button>
-              <button type="button" className={estilos.botonPeligro} onClick={() => eliminarCompra(confirmarElim.id)}>Eliminar</button>
+              <button type="button" className={estilos.botonSecundario} onClick={() => setConfirmarElim(null)}>Volver</button>
+              <button type="button" className={estilos.botonPeligro} onClick={() => eliminarCompra(confirmarElim.id)}>Cancelar compra</button>
             </div>
           </div>
         )}

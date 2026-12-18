@@ -6,11 +6,14 @@ using Aplicacion.Productos.AjustarStock;
 using Aplicacion.Productos.EliminarProducto;
 using Aplicacion.Productos.ObtenerProducto;
 using Aplicacion.Productos.ObtenerProductos;
+using Api.Comun;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/productos")]
 public sealed class ProductosController : ControllerBase
 {
@@ -65,6 +68,7 @@ public sealed class ProductosController : ControllerBase
         return result.EsExitoso ? Results.NoContent() : CrearRespuestaError(result);
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpDelete("{id:guid}")]
     public async Task<IResult> Eliminar(
         Guid id,
@@ -88,8 +92,5 @@ public sealed class ProductosController : ControllerBase
         return result.EsExitoso ? Results.NoContent() : CrearRespuestaError(result);
     }
 
-    private static IResult CrearRespuestaError(Result result)
-    {
-        return Results.BadRequest(new { result.Error.Codigo, result.Error.Mensaje });
-    }
+    private static IResult CrearRespuestaError(Result result) => result.ARespuestaError();
 }

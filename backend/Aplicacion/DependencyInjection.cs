@@ -1,3 +1,25 @@
+using Aplicacion.Clientes.ActualizarCliente;
+using Aplicacion.Clientes.CambiarBloqueoCliente;
+using Aplicacion.Clientes.CrearCliente;
+using Aplicacion.Clientes.EliminarCliente;
+using Aplicacion.Clientes.ObtenerCliente;
+using Aplicacion.Clientes.ObtenerClientes;
+using Aplicacion.Compras.CambiarEstadoCompra;
+using Aplicacion.Creditos.ObtenerCredito;
+using Aplicacion.Gastos.ActualizarGasto;
+using Aplicacion.Gastos.EliminarGasto;
+using Aplicacion.Gastos.ObtenerGastos;
+using Aplicacion.Gastos.RegistrarGasto;
+using Aplicacion.Inventario.ObtenerMovimientos;
+using Aplicacion.Proveedores.ActualizarProveedor;
+using Aplicacion.Proveedores.CambiarEstadoProveedor;
+using Aplicacion.Proveedores.EliminarProveedor;
+using Aplicacion.Usuarios.ActualizarUsuario;
+using Aplicacion.Usuarios.CrearUsuario;
+using Aplicacion.Usuarios.EliminarUsuario;
+using Aplicacion.Usuarios.IniciarSesion;
+using Aplicacion.Usuarios.ObtenerUsuarios;
+using Aplicacion.Ventas.ObtenerVenta;
 using Aplicacion.Categorias.CrearCategoria;
 using Aplicacion.Categorias.ObtenerCategorias;
 using Aplicacion.Comun.CQRS;
@@ -55,6 +77,40 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<ObtenerProveedoresQuery, IReadOnlyCollection<ProveedorDto>>, ObtenerProveedoresQueryHandler>();
         services.AddScoped<ICommandHandler<CrearPedidoCommand, Guid>, CrearPedidoCommandHandler>();
         services.AddScoped<IQueryHandler<ObtenerPedidosQuery, IReadOnlyCollection<PedidoDto>>, ObtenerPedidosQueryHandler>();
+
+        // Ventas y compras
+        services.AddScoped<IQueryHandler<ObtenerVentaQuery, VentaDto>, ObtenerVentaQueryHandler>();
+        services.AddScoped<ICommandHandler<CambiarEstadoCompraCommand>, CambiarEstadoCompraCommandHandler>();
+
+        // Creditos
+        services.AddScoped<IQueryHandler<ObtenerCreditoQuery, CreditoDto>, ObtenerCreditoQueryHandler>();
+
+        // Clientes
+        services.AddScoped<ICommandHandler<CrearClienteCommand, Guid>, CrearClienteCommandHandler>();
+        services.AddScoped<ICommandHandler<ActualizarClienteCommand>, ActualizarClienteCommandHandler>();
+        services.AddScoped<ICommandHandler<CambiarBloqueoClienteCommand>, CambiarBloqueoClienteCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarClienteCommand>, EliminarClienteCommandHandler>();
+        services.AddScoped<IQueryHandler<ObtenerClientesQuery, IReadOnlyCollection<ClienteDto>>, ObtenerClientesQueryHandler>();
+        services.AddScoped<IQueryHandler<ObtenerClienteQuery, ClienteDto>, ObtenerClienteQueryHandler>();
+
+        // Proveedores
+        services.AddScoped<ICommandHandler<ActualizarProveedorCommand>, ActualizarProveedorCommandHandler>();
+        services.AddScoped<ICommandHandler<CambiarEstadoProveedorCommand>, CambiarEstadoProveedorCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarProveedorCommand>, EliminarProveedorCommandHandler>();
+
+        // Usuarios y autenticacion
+        services.AddScoped<ICommandHandler<IniciarSesionCommand, SesionDto>, IniciarSesionCommandHandler>();
+        services.AddScoped<ICommandHandler<CrearUsuarioCommand, Guid>, CrearUsuarioCommandHandler>();
+        services.AddScoped<ICommandHandler<ActualizarUsuarioCommand>, ActualizarUsuarioCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarUsuarioCommand>, EliminarUsuarioCommandHandler>();
+        services.AddScoped<IQueryHandler<ObtenerUsuariosQuery, IReadOnlyCollection<UsuarioDto>>, ObtenerUsuariosQueryHandler>();
+
+        // Gastos e inventario (reportes)
+        services.AddScoped<ICommandHandler<RegistrarGastoCommand, Guid>, RegistrarGastoCommandHandler>();
+        services.AddScoped<ICommandHandler<ActualizarGastoCommand>, ActualizarGastoCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarGastoCommand>, EliminarGastoCommandHandler>();
+        services.AddScoped<IQueryHandler<ObtenerGastosQuery, IReadOnlyCollection<GastoDto>>, ObtenerGastosQueryHandler>();
+        services.AddScoped<IQueryHandler<ObtenerMovimientosQuery, IReadOnlyCollection<MovimientoInventarioDto>>, ObtenerMovimientosQueryHandler>();
 
         return services;
     }

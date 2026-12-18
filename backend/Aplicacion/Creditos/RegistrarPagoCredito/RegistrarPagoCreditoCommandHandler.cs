@@ -30,13 +30,18 @@ public sealed class RegistrarPagoCreditoCommandHandler : ICommandHandler<Registr
             return Result.Fallo(new Error("Credito.NoEncontrado", "El credito indicado no existe."));
         }
 
+        if (command.Monto > credito.SaldoPendiente)
+        {
+            return Result.Fallo(new Error("Credito.MontoExcedido", $"El pago supera el saldo pendiente de {credito.SaldoPendiente:0.00}."));
+        }
+
         try
         {
             credito.RegistrarPago(command.Monto, command.MetodoPago, command.Observacion);
 
             var asiento = AsientoContable.Crear($"Pago de credito {command.CreditoId}");
-            asiento.AgregarDetalle(command.CuentaCajaBancoId, command.Monto, 0);
-            asiento.AgregarDetalle(command.CuentaClientesPorCobrarId, 0, command.Monto);
+            asiento.AgregarDetalle(command.CuentaCajaBancoId ?? CuentasPredeterminadas.CajaBancos, command.Monto, 0);
+            asiento.AgregarDetalle(command.CuentaClientesPorCobrarId ?? CuentasPredeterminadas.ClientesPorCobrar, 0, command.Monto);
 
             await repositorioAsientoContable.AgregarAsync(asiento, cancellationToken);
             await unidadDeTrabajo.GuardarCambiosAsync(cancellationToken);

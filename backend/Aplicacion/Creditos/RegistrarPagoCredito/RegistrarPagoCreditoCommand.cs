@@ -6,7 +6,7 @@ public sealed record RegistrarPagoCreditoCommand(
     Guid CreditoId,
     decimal Monto,
     MetodoPago MetodoPago,
-    Guid CuentaCajaBancoId,
-    Guid CuentaClientesPorCobrarId,
+    Guid? CuentaCajaBancoId,
+    Guid? CuentaClientesPorCobrarId,
     string? Observacion
 );

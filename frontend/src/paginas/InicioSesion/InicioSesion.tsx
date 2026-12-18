@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificacion } from '../../hooks/useNotificacion'
 import * as usuarioServicio from '../../servicios/usuario.servicio'
+import { mensajeError } from '../../servicios/http'
 import { RUTAS } from '../../constantes/rutas'
 import logoUrl from '@/assets/logo.png'
 import estilos from './InicioSesion.module.css'
@@ -28,8 +29,8 @@ export function InicioSesion() {
       iniciarSesion(sesion)
       mostrarNotificacion(`Bienvenido, ${sesion.nombre}`, 'exito')
       navegar(RUTAS.inicio, { replace: true })
-    } catch {
-      setError('Correo o contraseña incorrectos')
+    } catch (err) {
+      setError(mensajeError(err, 'Correo o contraseña incorrectos'))
     } finally {
       setCargando(false)
     }
@@ -84,18 +85,6 @@ export function InicioSesion() {
             {cargando ? 'Verificando...' : 'Entrar'}
           </button>
         </form>
-
-        {/* Credenciales de prueba visibles mientras se usa mock */}
-        <div className={estilos.usuariosPrueba} aria-label="Usuarios de prueba">
-          <div>
-            <strong>Administrador</strong>
-            <span>admin@agromarket.com / admin123</span>
-          </div>
-          <div>
-            <strong>Vendedor</strong>
-            <span>juan@agromarket.com / vendedor123</span>
-          </div>
-        </div>
 
       </section>
     </main>

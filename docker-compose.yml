@@ -1,0 +1,79 @@
+# Entorno local de pruebas de AgroMarket FCVT con Docker.
+# No usa la base de datos de producción (Neon) ni la API publicada en Vercel.
+#
+#   docker compose up -d --build     -> levanta base de datos, API, frontend y carga los datos de prueba
+#   docker compose down               -> detiene los contenedores (los datos se conservan)
+#   docker compose down -v            -> detiene y BORRA los datos para empezar de cero
+#
+# Direcciones:
+#   Sistema (frontend): http://localhost:8080
+#   API:                http://localhost:5005/api   (estado: http://localhost:5005/api/estado)
+#   PostgreSQL:         localhost:5433  base agromarket, usuario agromarket, clave agromarket
+
+name: agromarket-pruebas
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agromarket
+      POSTGRES_USER: agromarket
+      POSTGRES_PASSWORD: agromarket
+    ports:
+      - "5433:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agromarket -d agromarket"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PORT: "8080"
+      OTEL_SDK_DISABLED: "true"
+      ConnectionStrings__AgromarketFCVT: "Host=db;Port=5432;Database=agromarket;Username=agromarket;Password=agromarket"
+      Jwt__Clave: "clave-solo-para-pruebas-locales-agromarket-fcvt-docker"
+      AdministradorInicial__Nombre: "Administrador"
+      AdministradorInicial__Email: "admin@agromarket.com"
+      AdministradorInicial__Contrasena: "Admin123*"
+      Cors__Origenes__0: "http://localhost:8080"
+      Cors__Origenes__1: "http://127.0.0.1:8080"
+      Cors__Origenes__2: "http://localhost:5173"
+    ports:
+      - "5005:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: "http://localhost:5005/api"
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # Carga datos de ejemplo una sola vez (si la base ya tiene productos, no hace nada)
+  datos-prueba:
+    image: python:3.12-alpine
+    working_dir: /datos
+    volumes:
+      - ./datos-prueba:/datos:ro
+    environment:
+      API_URL: "http://api:8080/api"
+    command: ["python", "-u", "sembrar.py"]
+    depends_on:
+      - api
+    restart: "no"
+
+volumes:
+  datos-postgres:

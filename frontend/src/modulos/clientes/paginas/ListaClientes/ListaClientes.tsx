@@ -1,5 +1,8 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../../hooks/useAuth'
+import { usePermiso } from '../../../../hooks/usePermiso'
+import { RUTAS } from '../../../../constantes/rutas'
 import { useNotificacion } from '../../../../hooks/useNotificacion'
 import { usePaginacion } from '../../../../hooks/usePaginacion'
 import { RolUsuario } from '../../../../constantes/roles'
@@ -10,9 +13,8 @@ import * as clienteServicio from '../../../../servicios/cliente.servicio'
 import { Icono } from '../../../../componentes/comunes/Icono/Icono'
 import { Modal } from '../../../../componentes/comunes/Modal/Modal'
 import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacion'
-import clientesData from '../../../../datos/clientes.json'
-import creditosData from '../../../../datos/creditos.json'
-import ventasData   from '../../../../datos/ventas.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './ListaClientes.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -37,26 +39,32 @@ function calcularEstado(cliente: Cliente, creditosCliente: Credito[]): EstadoCli
   return 'Activo'
 }
 
-/* Mapas de acceso rápido */
-const creditosPorCliente: Record<string, Credito[]> = {}
-;(creditosData as unknown as Credito[]).forEach(c => {
-  if (!creditosPorCliente[c.clienteId]) creditosPorCliente[c.clienteId] = []
-  creditosPorCliente[c.clienteId].push(c)
-})
-
-const comprasPorCliente: Record<string, number> = {}
-;(ventasData as unknown as { clienteId: string | null }[]).forEach(v => {
-  if (v.clienteId) comprasPorCliente[v.clienteId] = (comprasPorCliente[v.clienteId] ?? 0) + 1
-})
-
 type OrdenCliente = 'nombre-asc' | 'nombre-desc' | 'deuda-mayor' | 'deuda-menor'
 
 export function ListaClientes() {
   const { usuario }             = useAuth()
   const { mostrarNotificacion } = useNotificacion()
   const esAdmin = usuario?.rol === RolUsuario.Administrador
+  const navegar = useNavigate()
+  const puedeCrear = usePermiso('clientes', 'crear')
 
-  const [clientes, setClientes] = useState<Cliente[]>(clientesData as unknown as Cliente[])
+  /* ---- Datos desde la API ---- */
+  const datos = useColecciones(['clientes', 'creditos', 'ventas'])
+  const [clientes, setClientes] = useState<Cliente[]>([])
+  useEffect(() => setClientes(datos.clientes), [datos.clientes])
+
+  /* Mapas de acceso rápido */
+  const creditosPorCliente = useMemo(() => {
+    const mapa: Record<string, Credito[]> = {}
+    datos.creditos.forEach(c => { (mapa[c.clienteId] ??= []).push(c) })
+    return mapa
+  }, [datos.creditos])
+
+  const comprasPorCliente = useMemo(() => {
+    const mapa: Record<string, number> = {}
+    datos.ventas.forEach(v => { if (v.clienteId) mapa[v.clienteId] = (mapa[v.clienteId] ?? 0) + 1 })
+    return mapa
+  }, [datos.ventas])
 
   /* ---- Filtros ---- */
   const [busqueda, setBusqueda]         = useState('')
@@ -73,7 +81,7 @@ export function ListaClientes() {
       mapa[c.id] = creditos.reduce((s, cr) => s + (cr.montoTotal - cr.montoPagado), 0)
     })
     return mapa
-  }, [clientes])
+  }, [clientes, creditosPorCliente])
 
   const clientesFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase()
@@ -100,7 +108,7 @@ export function ListaClientes() {
         if (orden === 'deuda-menor') return (saldoPorCliente[a.id] ?? 0) - (saldoPorCliente[b.id] ?? 0)
         return 0
       })
-  }, [clientes, busqueda, estadoFiltro, montoDesde, montoHasta, orden, saldoPorCliente])
+  }, [clientes, busqueda, estadoFiltro, montoDesde, montoHasta, orden, saldoPorCliente, creditosPorCliente])
 
   /* ---- Paginación ---- */
   const paginacion = usePaginacion(clientesFiltrados, 10)
@@ -147,8 +155,8 @@ export function ListaClientes() {
       setClientes(prev => prev.map(c => c.id === actualizado.id ? actualizado : c))
       mostrarNotificacion('Cliente actualizado', 'exito')
       setClienteEditar(null)
-    } catch {
-      mostrarNotificacion('No se pudo actualizar el cliente', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo actualizar el cliente'), 'error')
     } finally {
       setGuardandoEditar(false)
     }
@@ -168,8 +176,8 @@ export function ListaClientes() {
       await clienteServicio.eliminar(id)
       setClientes(prev => prev.filter(c => c.id !== id))
       mostrarNotificacion('Cliente eliminado', 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo eliminar el cliente', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo eliminar el cliente'), 'error')
     } finally {
       setConfirmarElim(null)
     }
@@ -212,6 +220,12 @@ export function ListaClientes() {
           <h1>Administración de Clientes</h1>
           <p className={estilos.subtitulo}>Gestiona la cartera de clientes, estados de crédito y perfiles.</p>
         </div>
+        {puedeCrear && (
+          <button type="button" className={estilos.botonPrimario}
+            onClick={() => navegar(RUTAS.clientesNuevo)}>
+            <Icono nombre="mas" tamano={14} /> Nuevo cliente
+          </button>
+        )}
       </div>
 
       {/* ---- Métricas ---- */}

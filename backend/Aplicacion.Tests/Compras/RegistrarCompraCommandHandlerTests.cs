@@ -1,153 +1,97 @@
-using Aplicacion.Abstracciones.Persistencia;
+using Aplicacion.Compras.CambiarEstadoCompra;
 using Aplicacion.Compras.RegistrarCompra;
+using Aplicacion.Tests.Fakes;
 using Dominio.Entidades.Compras;
 using Dominio.Entidades.Contabilidad;
 using Dominio.Entidades.Inventario;
+using Dominio.Entidades.Proveedores;
 using Xunit;
 
 namespace Aplicacion.Tests.Compras;
 
 public sealed class RegistrarCompraCommandHandlerTests
 {
+    private readonly RepositorioCompraFake compras = new();
+    private readonly RepositorioMovimientoInventarioFake movimientos = new();
+    private readonly RepositorioAsientoContableFake asientos = new();
+    private readonly UnidadDeTrabajoFake uow = new();
+
     [Fact]
-    public async Task Handle_RegistraCompra_CreaMovimientoAsientoYAumentaStock()
+    public async Task Registrar_CompraQuedaPendienteYNoMueveStock()
     {
         var producto = Producto.Crear("001", "Arroz", 1, 2, Guid.NewGuid(), stock: 4);
-        var repositorioProducto = new RepositorioProductoFake(producto);
-        var repositorioCompra = new RepositorioCompraFake();
-        var repositorioMovimiento = new RepositorioMovimientoInventarioFake();
-        var repositorioAsiento = new RepositorioAsientoContableFake();
-        var unidadDeTrabajo = new UnidadDeTrabajoFake();
-        var handler = new RegistrarCompraCommandHandler(
-            repositorioCompra,
-            repositorioProducto,
-            repositorioMovimiento,
-            repositorioAsiento,
-            unidadDeTrabajo
-        );
+        var proveedor = Proveedor.Crear("Proveedor");
+        var handler = new RegistrarCompraCommandHandler(compras, new RepositorioProductoFake(producto), new RepositorioProveedorFake(proveedor), uow);
 
-        var command = new RegistrarCompraCommand(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            new[] { new DetalleRegistrarCompraCommand(producto.Id, 5, 1.25m) },
-            Guid.NewGuid(),
-            Guid.NewGuid()
+        var result = await handler.Handle(
+            new RegistrarCompraCommand(proveedor.Id, DateTime.UtcNow.AddDays(2), new[]
+            {
+                new DetalleRegistrarCompraCommand(producto.Id, 5, 1.25m),
+                new DetalleRegistrarCompraCommand(null, 2, 3m, "Producto nuevo"),
+            }),
+            TestContext.Current.CancellationToken
         );
-
-        var result = await handler.Handle(command, TestContext.Current.CancellationToken);
 
         Assert.True(result.EsExitoso);
+        Assert.Equal(4, producto.Stock);
+        var compra = Assert.Single(compras.Compras);
+        Assert.Equal(EstadoCompra.Pendiente, compra.Estado);
+        Assert.Equal(12.25m, compra.Total);
+        Assert.Equal(1, uow.Guardados);
+    }
+
+    [Fact]
+    public async Task Registrar_ProveedorInactivo_RetornaFallo()
+    {
+        var proveedor = Proveedor.Crear("Proveedor");
+        proveedor.Desactivar();
+        var handler = new RegistrarCompraCommandHandler(compras, new RepositorioProductoFake(), new RepositorioProveedorFake(proveedor), uow);
+
+        var result = await handler.Handle(
+            new RegistrarCompraCommand(proveedor.Id, null, new[] { new DetalleRegistrarCompraCommand(null, 1, 1m, "X") }),
+            TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("Proveedor.Inactivo", result.Error.Codigo);
+    }
+
+    [Fact]
+    public async Task Entregar_AumentaStockCreaMovimientoYAsiento_YCancelarLoRevierte()
+    {
+        var producto = Producto.Crear("001", "Arroz", 1, 2, Guid.NewGuid(), stock: 4);
+        var repoProductos = new RepositorioProductoFake(producto);
+        var compra = Compra.Crear(Guid.NewGuid());
+        compra.AgregarDetalle(producto.Id, 5, 1.25m);
+        await compras.AgregarAsync(compra, TestContext.Current.CancellationToken);
+        var handler = new CambiarEstadoCompraCommandHandler(compras, repoProductos, movimientos, asientos, uow);
+
+        var entregar = await handler.Handle(new CambiarEstadoCompraCommand(compra.Id, EstadoCompra.Entregado), TestContext.Current.CancellationToken);
+
+        Assert.True(entregar.EsExitoso);
         Assert.Equal(9, producto.Stock);
-        Assert.Single(repositorioCompra.Compras);
-        Assert.Single(repositorioMovimiento.Movimientos);
-        Assert.Single(repositorioAsiento.Asientos);
-        Assert.Equal(6.25m, repositorioCompra.Compras[0].Total);
-        Assert.Equal(1, unidadDeTrabajo.Guardados);
+        Assert.Single(movimientos.Movimientos);
+        Assert.Equal(CuentasPredeterminadas.Inventario, asientos.Asientos[0].Detalles.Single(d => d.Debe > 0).CuentaContableId);
+
+        var cancelar = await handler.Handle(new CambiarEstadoCompraCommand(compra.Id, EstadoCompra.Cancelado), TestContext.Current.CancellationToken);
+
+        Assert.True(cancelar.EsExitoso);
+        Assert.Equal(4, producto.Stock);
+        Assert.Equal(2, movimientos.Movimientos.Count);
+        Assert.Equal(EstadoCompra.Cancelado, compra.Estado);
     }
 
-    private sealed class RepositorioCompraFake : IRepositorioCompra
+    [Fact]
+    public async Task CambiarEstado_TransicionNoPermitida_RetornaFallo()
     {
-        public List<Compra> Compras { get; } = new();
+        var compra = Compra.Crear(Guid.NewGuid());
+        compra.AgregarDetalle(null, 1, 1m, "X");
+        compra.CambiarEstado(EstadoCompra.Cancelado);
+        await compras.AgregarAsync(compra, TestContext.Current.CancellationToken);
+        var handler = new CambiarEstadoCompraCommandHandler(compras, new RepositorioProductoFake(), movimientos, asientos, uow);
 
-        public Task AgregarAsync(Compra compra, CancellationToken cancellationToken = default)
-        {
-            Compras.Add(compra);
-            return Task.CompletedTask;
-        }
+        var result = await handler.Handle(new CambiarEstadoCompraCommand(compra.Id, EstadoCompra.Entregado), TestContext.Current.CancellationToken);
 
-        public Task<Compra?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(Compras.FirstOrDefault(compra => compra.Id == id));
-        }
-
-        public Task<IReadOnlyCollection<Compra>> ObtenerTodasAsync(Guid? proveedorId, bool incluirAnuladas, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<IReadOnlyCollection<Compra>>(Compras);
-        }
-    }
-
-    private sealed class RepositorioProductoFake : IRepositorioProducto
-    {
-        private readonly List<Producto> productos;
-
-        public RepositorioProductoFake(params Producto[] productos)
-        {
-            this.productos = productos.ToList();
-        }
-
-        public Task AgregarAsync(Producto producto, CancellationToken cancellationToken = default)
-        {
-            productos.Add(producto);
-            return Task.CompletedTask;
-        }
-
-        public Task<Producto?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.FirstOrDefault(producto => producto.Id == id));
-        }
-
-        public Task<IReadOnlyCollection<Producto>> ObtenerTodosAsync(CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<IReadOnlyCollection<Producto>>(productos);
-        }
-
-        public Task<Producto?> ObtenerPorCodigoBarrasAsync(string codigoBarras, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.FirstOrDefault(producto => producto.Codigo_Barras == codigoBarras));
-        }
-
-        public Task<IReadOnlyCollection<Producto>> BuscarAsync(string? codigoBarras, string? nombre, bool incluirInactivos, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<IReadOnlyCollection<Producto>>(productos);
-        }
-
-        public Task<bool> ExisteCodigoBarrasAsync(string codigoBarras, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.Any(producto => producto.Codigo_Barras == codigoBarras));
-        }
-
-        public Task<bool> ExisteOtroConCodigoBarrasAsync(string codigoBarras, Guid productoId, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.Any(producto => producto.Codigo_Barras == codigoBarras && producto.Id != productoId));
-        }
-    }
-
-    private sealed class RepositorioMovimientoInventarioFake : IRepositorioMovimientoInventario
-    {
-        public List<MovimientoInventario> Movimientos { get; } = new();
-
-        public Task AgregarAsync(MovimientoInventario movimientoInventario, CancellationToken cancellationToken = default)
-        {
-            Movimientos.Add(movimientoInventario);
-            return Task.CompletedTask;
-        }
-
-        public Task AgregarRangoAsync(IEnumerable<MovimientoInventario> movimientosInventario, CancellationToken cancellationToken = default)
-        {
-            Movimientos.AddRange(movimientosInventario);
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class RepositorioAsientoContableFake : IRepositorioAsientoContable
-    {
-        public List<AsientoContable> Asientos { get; } = new();
-
-        public Task AgregarAsync(AsientoContable asientoContable, CancellationToken cancellationToken = default)
-        {
-            Asientos.Add(asientoContable);
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class UnidadDeTrabajoFake : IUnidadDeTrabajo
-    {
-        public int Guardados { get; private set; }
-
-        public Task<int> GuardarCambiosAsync(CancellationToken cancellationToken = default)
-        {
-            Guardados++;
-            return Task.FromResult(1);
-        }
+        Assert.Equal("Compra.OperacionInvalida", result.Error.Codigo);
+        Assert.Equal(0, uow.Guardados);
     }
 }

@@ -18,13 +18,22 @@ public class Venta
     public MetodoPago MetodoPago { get; private set; }
 
     public Guid UsuarioId { get; private set; }
+
+    public Guid? ClienteId { get; private set; }
+
+    public string NumeroFactura { get; private set; } = string.Empty;
+
     public EstadoVenta Estado { get; private set; }
 
     public ICollection<DetalleVenta> Detalles { get; private set; } = new List<DetalleVenta>();
 
     public IReadOnlyCollection<IDomainEvent> EventosDominio => eventosDominio.AsReadOnly();
 
-    private Venta(Guid usuarioId, MetodoPago metodoPago, bool? esCredito, DateTime fecha)
+    private Venta()
+    {
+    }
+
+    private Venta(Guid usuarioId, MetodoPago metodoPago, bool? esCredito, DateTime fecha, Guid? clienteId)
     {
         if (usuarioId == Guid.Empty)
         {
@@ -41,19 +50,32 @@ public class Venta
             throw new ArgumentException("Una venta con metodo de pago credito debe marcarse como credito.", nameof(esCredito));
         }
 
+        if (metodoPago == MetodoPago.Credito && (clienteId is null || clienteId == Guid.Empty))
+        {
+            throw new ArgumentException("Una venta a credito requiere un cliente registrado.", nameof(clienteId));
+        }
+
         Id = Guid.NewGuid();
         Fecha = fecha == default ? DateTime.UtcNow : fecha;
         Total = 0;
         EsCredito = esCredito;
         MetodoPago = metodoPago;
         UsuarioId = usuarioId;
+        ClienteId = clienteId == Guid.Empty ? null : clienteId;
+        NumeroFactura = $"FACT-{Fecha:yyyyMMdd}-{Id.ToString("N")[..6].ToUpperInvariant()}";
         Estado = EstadoVenta.EnProceso;
         Detalles = new List<DetalleVenta>();
     }
 
-    public static Venta Crear(Guid usuarioId, MetodoPago metodoPago, bool? esCredito = null, DateTime? fecha = null)
+    public static Venta Crear(
+        Guid usuarioId,
+        MetodoPago metodoPago,
+        bool? esCredito = null,
+        DateTime? fecha = null,
+        Guid? clienteId = null
+    )
     {
-        return new Venta(usuarioId, metodoPago, esCredito, fecha ?? DateTime.UtcNow);
+        return new Venta(usuarioId, metodoPago, esCredito, fecha ?? DateTime.UtcNow, clienteId);
     }
 
     public void AgregarDetalle(Guid productoId, int cantidad, decimal precioUnitario)
@@ -78,8 +100,17 @@ public class Venta
         eventosDominio.Clear();
     }
 
-    public void Actualizar(MetodoPago metodoPago, bool? esCredito, IReadOnlyCollection<(Guid ProductoId, int Cantidad, decimal PrecioUnitario)> detalles)
+    public void Actualizar(
+        MetodoPago metodoPago,
+        bool? esCredito,
+        IReadOnlyCollection<(Guid ProductoId, int Cantidad, decimal PrecioUnitario)> detalles,
+        Guid? clienteId = null,
+        DateTime? fecha = null
+    )
     {
+        if (metodoPago == MetodoPago.Credito && (clienteId ?? ClienteId) is null) throw new ArgumentException("Una venta a credito requiere un cliente registrado.", nameof(clienteId));
+        if (clienteId.HasValue && clienteId != Guid.Empty) ClienteId = clienteId;
+        if (fecha.HasValue && fecha.Value != default) Fecha = fecha.Value;
         if (Estado == EstadoVenta.Cancelada) throw new InvalidOperationException("Una venta cancelada no puede modificarse.");
         if (!Enum.IsDefined(typeof(MetodoPago), metodoPago)) throw new ArgumentException("El metodo de pago no es valido.", nameof(metodoPago));
         if (metodoPago == MetodoPago.Credito && esCredito != true) throw new ArgumentException("Una venta a credito debe marcarse como credito.", nameof(esCredito));

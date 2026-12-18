@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useAuth } from '../../../../hooks/useAuth'
 import { useNotificacion } from '../../../../hooks/useNotificacion'
-import { useFiltroFecha, fechaReferenciaISO, estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
+import { useFiltroFecha, fechaReferenciaISO, estaEnPeriodo, hoyISO } from '../../../../hooks/useFiltroFecha'
 import { usePaginacion } from '../../../../hooks/usePaginacion'
 import { RolUsuario } from '../../../../constantes/roles'
 import { EstadoCredito } from '../../../../tipos/credito.tipos'
@@ -12,8 +12,8 @@ import { Icono } from '../../../../componentes/comunes/Icono/Icono'
 import { Modal } from '../../../../componentes/comunes/Modal/Modal'
 import { FiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
 import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacion'
-import creditosData from '../../../../datos/creditos.json'
-import clientesData from '../../../../datos/clientes.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './ListaCreditos.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -39,10 +39,7 @@ const colorEstado: Record<EstadoCredito, string> = {
   [EstadoCredito.Vencido]:     estilos.badgeVencido,
 }
 
-/* Mapa de clientes para búsqueda y visualización */
-const clientePorId: Record<string, Cliente> = Object.fromEntries(
-  (clientesData as Cliente[]).map(c => [c.id, c])
-)
+const DIAS_AVISO_VENCIMIENTO = 7
 
 /* Errores del formulario de pago */
 interface ErroresPago { monto?: string }
@@ -52,12 +49,18 @@ export function ListaCreditos() {
   const { mostrarNotificacion } = useNotificacion()
   const esAdmin = usuario?.rol === RolUsuario.Administrador
 
-  /* ---- Estado local ---- */
-  const [creditos, setCreditos] = useState<Credito[]>(creditosData as unknown as Credito[])
+  /* ---- Datos desde la API ---- */
+  const datos = useColecciones(['creditos', 'clientes'])
+  const [creditos, setCreditos] = useState<Credito[]>([])
+  useEffect(() => setCreditos(datos.creditos), [datos.creditos])
+
+  /* Mapa de clientes para búsqueda y visualización */
+  const clientePorId: Record<string, Cliente> = useMemo(
+    () => Object.fromEntries(datos.clientes.map(c => [c.id, c])), [datos.clientes])
 
   /* ---- Filtro de período sobre fechaCreacion ---- */
   const { filtroEstado: filtroPeriodo, setFiltroEstado: setFiltroPeriodo, datosFiltrados: _creditosPeriodo } =
-    useFiltroFecha(creditos as unknown as Record<string, unknown>[], 'fechaCreacion', 'mes')
+    useFiltroFecha(creditos as unknown as Record<string, unknown>[], 'fechaCreacion', 'todo')
   const creditosPeriodo = _creditosPeriodo as unknown as Credito[]
 
   /* ---- Filtros adicionales ---- */
@@ -79,7 +82,7 @@ export function ListaCreditos() {
       const matchEstado = estadoFiltro === 'todos' || c.estado === estadoFiltro
       return matchBusqueda && matchEstado
     })
-  }, [creditosPeriodo, busqueda, estadoFiltro])
+  }, [creditosPeriodo, busqueda, estadoFiltro, clientePorId])
 
   /* ---- Paginación ---- */
   const paginacion = usePaginacion(creditosFiltrados, 10)
@@ -91,21 +94,21 @@ export function ListaCreditos() {
     c.estado === EstadoCredito.Pendiente || c.estado === EstadoCredito.PagoParcial
   )
   const creditosVencidos = creditos.filter(c => c.estado === EstadoCredito.Vencido)
-  const creditosProximosVencer = creditos.filter(c =>
-    c.estado === EstadoCredito.PagoParcial || c.estado === EstadoCredito.Pendiente
-  ) // "próximos" se podría refinar con fecha límite cuando el backend la agregue
-
-  const creditosPagadosMes = useMemo(() =>
-    creditos.filter(c =>
-      c.estado === EstadoCredito.Pagado &&
-      estaEnPeriodo(c.fechaCreacion, 'mes', fechaRef, fechaRef)
-    ), [creditos, fechaRef]
+  const limiteAviso = Date.now() + DIAS_AVISO_VENCIMIENTO * 24 * 60 * 60 * 1000
+  const creditosProximosVencer = creditosAbiertos.filter(c =>
+    c.fechaVencimiento !== undefined && new Date(c.fechaVencimiento).getTime() <= limiteAviso
   )
+
+  // Abonos recibidos este mes, sin importar cuándo se abrió el crédito
+  const pagosDelMes = useMemo(() =>
+    creditos.flatMap(c => (c.pagos ?? []).filter(p => estaEnPeriodo(p.fecha, 'mes', fechaRef, fechaRef))),
+    [creditos, fechaRef]
+  )
+  const creditosConPagosMes = new Set(pagosDelMes.map(p => p.creditoId)).size
 
   const totalAbiertos       = creditosAbiertos.reduce((s, c) => s + (c.montoTotal - c.montoPagado), 0)
   const totalVencidos        = creditosVencidos.reduce((s, c) => s + (c.montoTotal - c.montoPagado), 0)
-  const totalPagadoMes       = creditosPagadosMes.reduce((s, c) => s + c.montoPagado, 0)
-  const totalCobrado         = creditos.reduce((s, c) => s + c.montoPagado, 0)
+  const totalPagadoMes       = pagosDelMes.reduce((s, p) => s + p.monto, 0)
 
   /* ---- Modal registrar pago ---- */
   const [creditoPago, setCreditoPago]     = useState<Credito | null>(null)
@@ -128,8 +131,8 @@ export function ListaCreditos() {
       setCreditos(prev => prev.map(c => c.id === actualizado.id ? actualizado : c))
       mostrarNotificacion('Pago registrado correctamente', 'exito')
       setCreditoPago(null); setMontoPago(''); setObservacion(''); setErroresPago({})
-    } catch {
-      mostrarNotificacion('No se pudo registrar el pago', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo registrar el pago'), 'error')
     } finally {
       setGuardandoPago(false)
     }
@@ -164,7 +167,7 @@ export function ListaCreditos() {
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoAmarillo}`}><Icono nombre="alertas" tamano={18} /></div>
             <span>Próximos a vencer</span>
             <strong>{creditosProximosVencer.length}</strong>
-            <p>Con saldo pendiente</p>
+            <p>Vencen en {DIAS_AVISO_VENCIMIENTO} días o menos</p>
           </article>
           <article className={`${estilos.tarjeta} ${estilos.tarjetaCoral}`}>
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoCoral}`}><Icono nombre="alertas" tamano={18} /></div>
@@ -176,7 +179,7 @@ export function ListaCreditos() {
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoTeal}`}><Icono nombre="ventas" tamano={18} /></div>
             <span>Pagado este mes</span>
             <strong>{fmt.format(totalPagadoMes)}</strong>
-            <p>{creditosPagadosMes.length} créditos</p>
+            <p>{creditosConPagosMes} créditos</p>
           </article>
           {/* <article className={`${estilos.tarjeta} ${estilos.tarjetaSlate}`}>
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoSlate}`}><Icono nombre="tendencia" tamano={18} /></div>
@@ -198,7 +201,7 @@ export function ListaCreditos() {
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoAmarillo}`}><Icono nombre="alertas" tamano={18} /></div>
             <span>Próximos a vencer</span>
             <strong>{creditosProximosVencer.length}</strong>
-            <p>con saldo pendiente</p>
+            <p>vencen en {DIAS_AVISO_VENCIMIENTO} días o menos</p>
           </article>
           <article className={`${estilos.tarjeta} ${estilos.tarjetaCoral}`}>
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoCoral}`}><Icono nombre="alertas" tamano={18} /></div>
@@ -220,7 +223,7 @@ export function ListaCreditos() {
             placeholder="Nombre, cédula, correo o teléfono..."
           />
         </label>
-        <FiltroPeriodo estado={filtroPeriodo} onChange={setFiltroPeriodo} etiquetaFecha="Fecha creación" />
+        <FiltroPeriodo estado={filtroPeriodo} onChange={setFiltroPeriodo} etiquetaFecha="Fecha creación" permitirTodo />
         <label className={estilos.campoFiltro}>
           <span>Estado</span>
           <select value={estadoFiltro} onChange={e => setEstadoFiltro(e.target.value as EstadoCredito | 'todos')}>
@@ -230,6 +233,14 @@ export function ListaCreditos() {
             ))}
           </select>
         </label>
+        <button type="button" className={estilos.botonSecundario} style={{ alignSelf: 'flex-end' }}
+          onClick={() => {
+            setBusqueda('')
+            setEstadoFiltro('todos')
+            setFiltroPeriodo({ periodo: 'todo', fechaDesde: hoyISO(), fechaHasta: hoyISO() })
+          }}>
+          Limpiar filtros
+        </button>
       </div>
 
       {/* ---- Tabla ---- */}
@@ -262,9 +273,10 @@ export function ListaCreditos() {
                     <div className={estilos.celdaCliente}>
                       <strong>{cliente?.nombre ?? credito.clienteId}</strong>
                       {cliente?.cedula && <small>{cliente.cedula}</small>}
-                      {bloqueado && (
-                        <span className={estilos.etiquetaBloqueado} title="Crédito vencido — gestionar en Clientes">
-                          Bloqueado
+                      {(cliente?.bloqueado || bloqueado) && (
+                        <span className={estilos.etiquetaBloqueado}
+                          title={cliente?.bloqueado ? 'Cliente bloqueado: no puede comprar a crédito' : 'Crédito vencido: cliente atrasado en sus pagos'}>
+                          {cliente?.bloqueado ? 'Bloqueado' : 'Atrasado'}
                         </span>
                       )}
                     </div>

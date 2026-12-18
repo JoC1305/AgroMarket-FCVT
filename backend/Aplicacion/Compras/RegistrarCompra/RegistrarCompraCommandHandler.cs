@@ -2,31 +2,30 @@ using Aplicacion.Abstracciones.Persistencia;
 using Aplicacion.Comun.CQRS;
 using Aplicacion.Comun.Resultados;
 using Dominio.Entidades.Compras;
-using Dominio.Entidades.Contabilidad;
-using Dominio.Entidades.Inventario;
 
 namespace Aplicacion.Compras.RegistrarCompra;
 
+/// <summary>
+/// Registra una compra a un proveedor en estado Pendiente (CU-06).
+/// El stock no cambia hasta que la compra se marca como Entregado (CU-07).
+/// </summary>
 public sealed class RegistrarCompraCommandHandler : ICommandHandler<RegistrarCompraCommand, Guid>
 {
-    private readonly IRepositorioAsientoContable repositorioAsientoContable;
     private readonly IRepositorioCompra repositorioCompra;
-    private readonly IRepositorioMovimientoInventario repositorioMovimientoInventario;
     private readonly IRepositorioProducto repositorioProducto;
+    private readonly IRepositorioProveedor repositorioProveedor;
     private readonly IUnidadDeTrabajo unidadDeTrabajo;
 
     public RegistrarCompraCommandHandler(
         IRepositorioCompra repositorioCompra,
         IRepositorioProducto repositorioProducto,
-        IRepositorioMovimientoInventario repositorioMovimientoInventario,
-        IRepositorioAsientoContable repositorioAsientoContable,
+        IRepositorioProveedor repositorioProveedor,
         IUnidadDeTrabajo unidadDeTrabajo
     )
     {
         this.repositorioCompra = repositorioCompra;
         this.repositorioProducto = repositorioProducto;
-        this.repositorioMovimientoInventario = repositorioMovimientoInventario;
-        this.repositorioAsientoContable = repositorioAsientoContable;
+        this.repositorioProveedor = repositorioProveedor;
         this.unidadDeTrabajo = unidadDeTrabajo;
     }
 
@@ -37,31 +36,33 @@ public sealed class RegistrarCompraCommandHandler : ICommandHandler<RegistrarCom
             return Result<Guid>.Fallo(new Error("Compra.SinDetalles", "La compra debe tener al menos un detalle."));
         }
 
+        var proveedor = await repositorioProveedor.ObtenerPorIdAsync(command.ProveedorId, cancellationToken);
+        if (proveedor is null)
+        {
+            return Result<Guid>.Fallo(new Error("Proveedor.NoEncontrado", "El proveedor indicado no existe."));
+        }
+
+        if (!proveedor.Activo)
+        {
+            return Result<Guid>.Fallo(new Error("Proveedor.Inactivo", "El proveedor indicado esta desactivado."));
+        }
+
         try
         {
-            var compra = Compra.Crear(command.ProveedorId, command.PedidoId);
-            var movimientos = new List<MovimientoInventario>();
+            var compra = Compra.Crear(command.ProveedorId, command.FechaEntrega, command.PedidoId);
 
             foreach (var detalle in command.Detalles)
             {
-                var producto = await repositorioProducto.ObtenerPorIdAsync(detalle.ProductoId, cancellationToken);
-                if (producto is null)
+                if (detalle.ProductoId is { } productoId && productoId != Guid.Empty
+                    && await repositorioProducto.ObtenerPorIdAsync(productoId, cancellationToken) is null)
                 {
                     return Result<Guid>.Fallo(new Error("Producto.NoEncontrado", "Uno de los productos indicados no existe."));
                 }
 
-                producto.AumentarStock(detalle.Cantidad);
-                compra.AgregarDetalle(detalle.ProductoId, detalle.Cantidad, detalle.PrecioCompra);
-                movimientos.Add(MovimientoInventario.CrearEntrada(detalle.ProductoId, detalle.Cantidad, $"Compra {compra.Id}"));
+                compra.AgregarDetalle(detalle.ProductoId, detalle.Cantidad, detalle.PrecioCompra, detalle.NombreProducto, detalle.CodigoBarras);
             }
 
-            var asiento = AsientoContable.Crear($"Registro de compra {compra.Id}");
-            asiento.AgregarDetalle(command.CuentaInventarioId, compra.Total, 0);
-            asiento.AgregarDetalle(command.CuentaProveedoresPorPagarId, 0, compra.Total);
-
             await repositorioCompra.AgregarAsync(compra, cancellationToken);
-            await repositorioMovimientoInventario.AgregarRangoAsync(movimientos, cancellationToken);
-            await repositorioAsientoContable.AgregarAsync(asiento, cancellationToken);
             await unidadDeTrabajo.GuardarCambiosAsync(cancellationToken);
 
             return Result<Guid>.Exito(compra.Id);

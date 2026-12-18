@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react'
 import estilos from './FiltroPeriodo.module.css'
 
-export type PeriodoFiltro = 'dia' | 'semana' | 'mes' | 'anio' | 'rango'
+export type PeriodoFiltro = 'todo' | 'dia' | 'semana' | 'mes' | 'anio' | 'rango'
 
 export interface EstadoFiltroPeriodo {
   periodo:    PeriodoFiltro
@@ -14,9 +14,12 @@ interface FiltroPeriodoProps {
   onChange:           (nuevoEstado: EstadoFiltroPeriodo) => void
   /** Etiqueta del campo fecha de referencia. Default: "Fecha" */
   etiquetaFecha?:     string
+  /** Muestra la opción "Todo" (sin filtrar por fecha) */
+  permitirTodo?:      boolean
 }
 
 const opciones: Array<{ valor: PeriodoFiltro; etiqueta: string }> = [
+  { valor: 'todo',   etiqueta: 'Todo'            },
   { valor: 'dia',    etiqueta: 'Día'             },
   { valor: 'semana', etiqueta: 'Semana'          },
   { valor: 'mes',    etiqueta: 'Mes'             },
@@ -24,8 +27,13 @@ const opciones: Array<{ valor: PeriodoFiltro; etiqueta: string }> = [
   { valor: 'rango',  etiqueta: 'Rango de fechas' },
 ]
 
-export function FiltroPeriodo({ estado, onChange, etiquetaFecha = 'Fecha' }: FiltroPeriodoProps) {
+export function FiltroPeriodo({ estado, onChange, etiquetaFecha = 'Fecha', permitirTodo = false }: FiltroPeriodoProps) {
   function setPeriodo(periodo: PeriodoFiltro) {
+    // Un rango recién elegido empieza el primer día del mes, no en un solo día
+    if (periodo === 'rango' && estado.fechaDesde === estado.fechaHasta && estado.fechaDesde) {
+      onChange({ ...estado, periodo, fechaDesde: `${estado.fechaDesde.slice(0, 7)}-01` })
+      return
+    }
     onChange({ ...estado, periodo })
   }
 
@@ -45,7 +53,7 @@ export function FiltroPeriodo({ estado, onChange, etiquetaFecha = 'Fecha' }: Fil
           value={estado.periodo}
           onChange={(e: ChangeEvent<HTMLSelectElement>) => setPeriodo(e.target.value as PeriodoFiltro)}
         >
-          {opciones.map(op => (
+          {opciones.filter(op => permitirTodo || op.valor !== 'todo').map(op => (
             <option key={op.valor} value={op.valor}>{op.etiqueta}</option>
           ))}
         </select>
@@ -70,7 +78,7 @@ export function FiltroPeriodo({ estado, onChange, etiquetaFecha = 'Fecha' }: Fil
             />
           </label>
         </>
-      ) : (
+      ) : estado.periodo === 'todo' ? null : (
         <label className={estilos.campo}>
           <span>{etiquetaFecha}</span>
           <input

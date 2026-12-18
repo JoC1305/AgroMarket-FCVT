@@ -19,17 +19,18 @@ export interface DetalleVenta {
   // subtotal es calculado: cantidad * precioUnitario
 }
 
-// Espejo de Venta
-// Nota: el backend no tiene clienteId aún — se incluye como opcional
-// anticipando que se agregará cuando se complete el módulo de créditos
+export type EstadoVenta = 'EnProceso' | 'Completada' | 'Cancelada'
+
+// Espejo de Venta (VentaDto del backend)
 export interface Venta {
   id: string
-  numeroFactura: string   // generado como FACT-{id} hasta que el backend lo implemente
+  numeroFactura: string   // generado por el backend: FACT-AAAAMMDD-XXXXXX
   fecha: string           // ISO 8601
   total: number
   esCredito: boolean | null
   metodoPago: MetodoPago
   usuarioId: string
-  clienteId?: string      // pendiente en el backend
+  clienteId?: string      // obligatorio en ventas a crédito
+  estado?: EstadoVenta
   detalles: DetalleVenta[]
 }

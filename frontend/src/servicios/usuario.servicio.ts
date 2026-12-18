@@ -1,48 +1,60 @@
 import type { SesionUsuario, CredencialesLogin, Usuario } from '../tipos/usuario.tipos'
 import { RolUsuario } from '../constantes/roles'
-import datos from '../datos/usuarios.json'
+import { http, guardarToken, type RespuestaCreado } from './http'
 
-// Estado en memoria para simular mutaciones
-let usuarios: Usuario[] = datos as unknown as Usuario[]
+interface RespuestaSesion {
+  token: string
+  expira: string
+  usuario: Usuario
+}
 
+/** CU-01: inicia sesión en la API y guarda el token JWT. */
 export async function iniciarSesion(credenciales: CredencialesLogin): Promise<SesionUsuario> {
-  const u = (datos as unknown as (Usuario & { contrasena: string })[])
-    .find(u => u.email === credenciales.email && u.contrasena === credenciales.contrasena)
-  if (!u) throw new Error('Correo o contraseña incorrectos')
-  return { id: u.id, nombre: u.nombre, email: u.email, rol: u.rol }
+  const respuesta = await http.post<RespuestaSesion>('/auth/login', credenciales)
+  guardarToken(respuesta.token)
+  const { id, nombre, email, rol } = respuesta.usuario
+  return { id, nombre, email, rol }
 }
 
 export async function obtenerTodos(): Promise<Usuario[]> {
-  return usuarios
+  return http.get<Usuario[]>('/usuarios')
 }
 
-export async function obtenerPorId(id: number): Promise<Usuario> {
-  const u = usuarios.find(u => u.id === id)
-  if (!u) throw new Error(`Usuario con id ${id} no encontrado`)
-  return u
+export async function obtenerPorId(id: string): Promise<Usuario> {
+  const usuario = (await obtenerTodos()).find((u) => u.id === id)
+  if (!usuario) throw new Error(`Usuario con id ${id} no encontrado`)
+  return usuario
 }
 
-export async function crear(datos_: Omit<Usuario, 'id'> & { contrasena: string }): Promise<Usuario> {
-  const nuevo: Usuario = {
-    ...datos_,
-    id: Math.max(...usuarios.map(u => u.id), 0) + 1,
-  }
-  usuarios = [...usuarios, nuevo]
-  return nuevo
+export async function crear(datos: Omit<Usuario, 'id'> & { contrasena: string }): Promise<Usuario> {
+  const { id } = await http.post<RespuestaCreado>('/usuarios', {
+    nombre: datos.nombre,
+    email: datos.email,
+    contrasena: datos.contrasena,
+    rol: datos.rol,
+    cedula: datos.cedula,
+    telefono: datos.telefono,
+  })
+  return obtenerPorId(id)
 }
 
-export async function actualizar(id: number, cambios: Partial<Omit<Usuario, 'id'>>): Promise<Usuario> {
-  const idx = usuarios.findIndex(u => u.id === id)
-  if (idx === -1) throw new Error(`Usuario con id ${id} no encontrado`)
-  const actualizado = { ...usuarios[idx], ...cambios }
-  usuarios = usuarios.map(u => u.id === id ? actualizado : u)
-  return actualizado
+/** Si se envía "contrasena" se cambia; si no, se conserva la actual. */
+export async function actualizar(id: string, cambios: Partial<Omit<Usuario, 'id'>> & { contrasena?: string }): Promise<Usuario> {
+  const nuevo = { ...(await obtenerPorId(id)), ...cambios }
+  await http.put(`/usuarios/${id}`, {
+    nombre: nuevo.nombre,
+    email: nuevo.email,
+    rol: nuevo.rol,
+    cedula: nuevo.cedula,
+    telefono: nuevo.telefono,
+    activo: nuevo.activo,
+    contrasena: cambios.contrasena || null,
+  })
+  return obtenerPorId(id)
 }
 
-export async function eliminar(id: number): Promise<void> {
-  const existe = usuarios.some(u => u.id === id)
-  if (!existe) throw new Error(`Usuario con id ${id} no encontrado`)
-  usuarios = usuarios.filter(u => u.id !== id)
+export async function eliminar(id: string): Promise<void> {
+  await http.delete(`/usuarios/${id}`)
 }
 
 // Helpers de rol

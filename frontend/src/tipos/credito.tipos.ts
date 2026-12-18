@@ -1,6 +1,6 @@
-// El backend aún no tiene entidad Credito definida formalmente.
-// Esta estructura está basada en el requisito del frontend:
-// un crédito está asociado a una venta y a un cliente, y permite registrar pagos.
+// Espejo de Dominio.Entidades.Creditos.Credito (CreditoDto del backend).
+// Un crédito se abre automáticamente al registrar una venta a crédito y permite registrar pagos.
+// Estados del backend: Pendiente, Parcial, Cancelado (pagado) y Vencido.
 
 export enum EstadoCredito {
   Pendiente   = 'Pendiente',
@@ -14,6 +14,7 @@ export interface PagoCredito {
   creditoId: string
   fecha: string           // ISO 8601
   monto: number
+  metodoPago?: string
   observacion?: string
 }
 
@@ -26,5 +27,7 @@ export interface Credito {
   // saldoPendiente es calculado: montoTotal - montoPagado
   estado: EstadoCredito
   fechaCreacion: string   // ISO 8601
+  fechaVencimiento?: string // ISO 8601
+  usuarioId?: string
   pagos: PagoCredito[]
 }

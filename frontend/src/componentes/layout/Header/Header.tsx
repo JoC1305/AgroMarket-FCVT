@@ -1,4 +1,6 @@
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../hooks/useAuth'
+import { RUTAS } from '../../../constantes/rutas'
 import { RolUsuario } from '../../../constantes/roles'
 import { Icono } from '../../comunes/Icono/Icono'
 import estilos from './Header.module.css'
@@ -11,6 +13,7 @@ const etiquetaRol: Record<RolUsuario, string> = {
 export function Header() {
   const { usuario } = useAuth()
   const esVendedor = usuario?.rol === RolUsuario.Vendedor
+  const navegar = useNavigate()
 
   return (
     <header className={estilos.header}>
@@ -37,6 +40,7 @@ export function Header() {
             className={estilos.botonEscanear}
             aria-label="Escanear código de barras"
             title="Escanear producto"
+            onClick={() => navegar(RUTAS.ventasNueva, { state: { modo: 'escaner' } })}
           >
             <Icono nombre="escanear" tamano={16} />
             <span>Escanear</span>

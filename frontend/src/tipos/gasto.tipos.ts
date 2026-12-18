@@ -1,4 +1,4 @@
-// Entidad Gasto — no existe aún en el backend, se crea para los reportes
+// Espejo de Dominio.Entidades.Gastos.Gasto — usado en los reportes
 // financieros (Estado de Ingresos y Gastos, Flujo de Caja)
 
 export enum CategoriaGasto {

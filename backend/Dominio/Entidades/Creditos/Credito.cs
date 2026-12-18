@@ -107,6 +107,29 @@ public class Credito
         return pago;
     }
 
+    /// <summary>
+    /// Ajusta el monto cuando la venta asociada se edita. Solo se permite si el
+    /// credito todavia no tiene pagos registrados.
+    /// </summary>
+    public void AjustarMonto(decimal nuevoMonto)
+    {
+        if (Pagos.Count > 0)
+        {
+            throw new InvalidOperationException("No se puede modificar un credito que ya tiene pagos registrados.");
+        }
+
+        if (nuevoMonto <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(nuevoMonto), "El monto del credito debe ser mayor que cero.");
+        }
+
+        MontoOriginal = nuevoMonto;
+        SaldoPendiente = nuevoMonto;
+        Estado = EstadoCredito.Pendiente;
+    }
+
+    public bool TienePagos => Pagos.Count > 0;
+
     public void MarcarVencido(DateTime fechaReferencia)
     {
         if (Estado != EstadoCredito.Cancelado && FechaVencimiento.Date < fechaReferencia.Date)

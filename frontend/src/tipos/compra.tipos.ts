@@ -17,9 +17,8 @@ export interface DetalleCompra {
   precioCompra: number
 }
 
-// Espejo de Compra
-// Estado no está en el backend aún — se incluye para cubrir la funcionalidad
-// de cambiar estado (Pendiente/Entregado/Cancelado) requerida en el frontend
+// Espejo de Compra (CompraDto del backend).
+// El stock solo aumenta cuando la compra pasa a Entregado (CU-07).
 export interface Compra {
   id: string
   proveedorId: string

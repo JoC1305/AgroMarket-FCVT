@@ -4,11 +4,10 @@ import { estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
 import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
 import type { Venta } from '../../../../tipos/venta.tipos'
 import { MetodoPago } from '../../../../tipos/venta.tipos'
-import ventasData from '../../../../datos/ventas.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
-const ventas = ventasData as unknown as Venta[]
 const COLORES = ['#003d28', '#0d6a55', '#ff715f', '#59646f', '#9b5c05', '#2c5f91']
 const etiquetaMetodo: Record<string, string> = {
   [MetodoPago.Efectivo]: 'Efectivo', [MetodoPago.Credito]: 'Crédito',
@@ -19,9 +18,11 @@ const etiquetaMetodo: Record<string, string> = {
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteVentasMetodoPago({ filtro }: Props) {
+  const { ventas: ventasData } = useColecciones(['ventas'])
+  const ventas = ventasData as unknown as Venta[]
   const filtradas = useMemo(() =>
     ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)),
-    [filtro]
+    [filtro, ventas]
   )
 
   const totalGeneral = filtradas.reduce((s, v) => s + v.total, 0)
@@ -38,7 +39,7 @@ export function ReporteVentasMetodoPago({ filtro }: Props) {
       ...datos,
       porcentaje: totalGeneral ? (datos.total / totalGeneral) * 100 : 0,
     }))
-  }, [filtradas, totalGeneral])
+  }, [filtradas, totalGeneral, ventas])
 
   const pieData = porMetodo.map(p => ({ name: p.nombre, value: p.total }))
 
@@ -52,7 +53,7 @@ export function ReporteVentasMetodoPago({ filtro }: Props) {
             <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100}>
               {pieData.map((_, i) => <Cell key={i} fill={COLORES[i % COLORES.length]} />)}
             </Pie>
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Legend />
           </PieChart>
         </ResponsiveContainer>

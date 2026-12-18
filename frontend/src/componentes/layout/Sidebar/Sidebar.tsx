@@ -67,6 +67,21 @@ export function Sidebar() {
             </li>
           )}
 
+          {/* Gastos — solo Administrador */}
+          {puedeVerUsuarios && (
+            <li>
+              <NavLink
+                to={RUTAS.gastos}
+                className={({ isActive }) =>
+                  isActive ? estilos.enlaceActivo : estilos.enlace
+                }
+              >
+                <Icono nombre="calendario" tamano={18} />
+                Gastos
+              </NavLink>
+            </li>
+          )}
+
           {/* Reportes — solo Administrador */}
           {puedeVerUsuarios && (
             <li>

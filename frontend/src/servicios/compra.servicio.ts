@@ -1,48 +1,79 @@
-import type { Compra } from '../tipos/compra.tipos'
+import type { Compra, DetalleCompra } from '../tipos/compra.tipos'
 import { EstadoCompra } from '../tipos/compra.tipos'
-import datos from '../datos/compras.json'
+import { http, type RespuestaCreado } from './http'
 
-let compras: Compra[] = datos as unknown as Compra[]
+interface CompraApi {
+  id: string
+  proveedorId: string
+  pedidoId: string | null
+  fecha: string
+  fechaEntrega: string
+  total: number
+  estado: EstadoCompra
+  detalles: DetalleCompra[]
+}
+
+function desdeApi(c: CompraApi): Compra {
+  return {
+    id: c.id,
+    proveedorId: c.proveedorId,
+    fecha: c.fecha,
+    fechaEntrega: c.fechaEntrega,
+    total: c.total,
+    estado: c.estado,
+    detalles: c.detalles.map((d) => ({
+      id: d.id,
+      compraId: d.compraId,
+      productoId: d.productoId,
+      nombreProducto: d.nombreProducto,
+      codigoBarras: d.codigoBarras,
+      cantidad: d.cantidad,
+      precioCompra: d.precioCompra,
+    })),
+  }
+}
+
+function cuerpo(datos: Pick<Compra, 'proveedorId' | 'fechaEntrega' | 'detalles'>) {
+  return {
+    proveedorId: datos.proveedorId,
+    fechaEntrega: datos.fechaEntrega || null,
+    detalles: datos.detalles.map((d) => ({
+      productoId: d.productoId || null,
+      cantidad: d.cantidad,
+      precioCompra: d.precioCompra,
+      nombreProducto: d.nombreProducto,
+      codigoBarras: d.codigoBarras,
+    })),
+  }
+}
 
 export async function obtenerTodas(): Promise<Compra[]> {
-  return compras
+  return (await http.get<CompraApi[]>('/compras')).map(desdeApi)
 }
 
 export async function obtenerPorId(id: string): Promise<Compra> {
-  const compra = compras.find((c) => c.id === id)
-  if (!compra) throw new Error(`Compra con id ${id} no encontrada`)
-  return compra
+  return desdeApi(await http.get<CompraApi>(`/compras/${id}`))
 }
 
-export async function crear(datos_: Omit<Compra, 'id' | 'fecha' | 'estado'>): Promise<Compra> {
-  const nueva: Compra = {
-    ...datos_,
-    id: `compra-${Date.now()}`,
-    fecha: new Date().toISOString(),
-    estado: EstadoCompra.Pendiente,
-  }
-  compras = [...compras, nueva]
-  return nueva
+/** Registra la compra en estado Pendiente. El stock sube cuando se marca como Entregado. */
+export async function crear(datos: Omit<Compra, 'id' | 'fecha' | 'estado'>): Promise<Compra> {
+  const { id } = await http.post<RespuestaCreado>('/compras', cuerpo(datos))
+  return obtenerPorId(id)
 }
 
+/** Solo se pueden editar compras pendientes. */
 export async function actualizar(id: string, cambios: Partial<Omit<Compra, 'id'>>): Promise<Compra> {
-  const indice = compras.findIndex((c) => c.id === id)
-  if (indice === -1) throw new Error(`Compra con id ${id} no encontrada`)
-  const actualizada = { ...compras[indice], ...cambios }
-  compras = compras.map((c) => (c.id === id ? actualizada : c))
-  return actualizada
+  const actual = await obtenerPorId(id)
+  await http.put(`/compras/${id}`, cuerpo({ ...actual, ...cambios }))
+  return obtenerPorId(id)
 }
 
 export async function cambiarEstado(id: string, estado: EstadoCompra): Promise<Compra> {
-  const indice = compras.findIndex((c) => c.id === id)
-  if (indice === -1) throw new Error(`Compra con id ${id} no encontrada`)
-  const actualizada = { ...compras[indice], estado }
-  compras = compras.map((c) => (c.id === id ? actualizada : c))
-  return actualizada
+  await http.patch(`/compras/${id}/estado`, { estado })
+  return obtenerPorId(id)
 }
 
+/** Eliminar una compra equivale a cancelarla (si estaba entregada, el stock se revierte). */
 export async function eliminar(id: string): Promise<void> {
-  const existe = compras.some((c) => c.id === id)
-  if (!existe) throw new Error(`Compra con id ${id} no encontrada`)
-  compras = compras.filter((c) => c.id !== id)
+  await http.delete(`/compras/${id}`)
 }

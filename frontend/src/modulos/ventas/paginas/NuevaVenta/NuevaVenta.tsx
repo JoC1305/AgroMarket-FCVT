@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../../hooks/useAuth'
 import { useNotificacion } from '../../../../hooks/useNotificacion'
 import { RolUsuario } from '../../../../constantes/roles'
@@ -12,6 +12,8 @@ import * as clienteServicio from '../../../../servicios/cliente.servicio'
 import * as ventaServicio from '../../../../servicios/venta.servicio'
 import { useCarritoVenta } from '../../hooks/useCarritoVenta'
 import { Icono } from '../../../../componentes/comunes/Icono/Icono'
+import { mensajeError } from '../../../../servicios/http'
+import { configuracionLector, crearFiltroLecturas } from '../../../../componentes/comunes/EscanerCodigo/filtroLecturas'
 import estilos from './NuevaVenta.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -80,9 +82,13 @@ export function NuevaVenta() {
   const esVendedor               = usuario?.rol === RolUsuario.Vendedor
 
   /* ---- Modo de ingreso (solo relevante para vendedor) ---- */
+  const location = useLocation()
+  const pideEscaner = (location.state as { modo?: string } | null)?.modo === 'escaner'
   const [modoIngreso, setModoIngreso] = useState<ModoIngreso | null>(
-    esAdmin ? 'manual' : null
+    pideEscaner ? 'escaner' : esAdmin ? 'manual' : null
   )
+  // La cámara se enciende después de que el recuadro del escáner existe en pantalla
+  const [encenderCamara, setEncenderCamara] = useState(false)
 
   /* ---- Fecha/hora ---- */
   const [fechaHora, setFechaHora] = useState<string>(ahoraLocal())
@@ -231,8 +237,8 @@ export function NuevaVenta() {
       setModoCliente('registrado')
       setFormCliente({ cedula: '', nombre: '', telefono: '', correo: '' })
       mostrarNotificacion(`Cliente "${nuevo.nombre}" registrado`, 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo registrar el cliente', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo registrar el cliente'), 'error')
     } finally {
       setGuardandoCliente(false)
     }
@@ -250,40 +256,54 @@ export function NuevaVenta() {
     })
   }, [])
 
+  const iniciandoEscaner = useRef(false)
+  // El lector usa siempre la lista y el carrito actuales, aunque haya arrancado antes de que carguen
+  const productosRef = useRef(todosProductos)
+  const carritoRef = useRef(carrito)
+  useEffect(() => { productosRef.current = todosProductos; carritoRef.current = carrito })
   const iniciarEscaner = useCallback(() => {
-    if (!scannerRef.current) return
+    if (!scannerRef.current || iniciandoEscaner.current) return
+    iniciandoEscaner.current = true
     setErrorEscaner(null)
     import('@ericblade/quagga2').then(({ default: Quagga }) => {
-      Quagga.init({
-        inputStream: {
-          type: 'LiveStream',
-          target: scannerRef.current!,
-          constraints: { facingMode: 'environment' },
-        },
-        decoder: { readers: ['ean_reader', 'ean_8_reader', 'code_128_reader'] },
-      }, (err) => {
-        if (err) { setErrorEscaner('No se pudo acceder a la cámara.'); return }
+      Quagga.init(configuracionLector(scannerRef.current!) as Parameters<typeof Quagga.init>[0], (err) => {
+        iniciandoEscaner.current = false
+        if (err) { console.error('Escáner:', err); setErrorEscaner('No se pudo acceder a la cámara. Revise que el navegador tenga permiso de cámara.'); return }
         Quagga.start()
         setEscaneando(true)
       })
 
-      // Evitar duplicados: throttle con Set de códigos ya procesados en los últimos 2s
-      const recientes = new Set<string>()
+      // Un código se acepta tras leerse igual varias veces, y una sola vez mientras siga a la vista
+      const filtrar = crearFiltroLecturas()
+      const avisados = new Map<string, number>()
+      Quagga.offDetected()
       Quagga.onDetected((result) => {
-        const codigo = result?.codeResult?.code
-        if (!codigo || recientes.has(codigo)) return
-        recientes.add(codigo)
-        setTimeout(() => recientes.delete(codigo), 2000)
+        const codigo = filtrar(result)
+        if (!codigo) return
 
-        const producto = todosProductos.find(p => p.codigoBarras === codigo)
+        const producto = productosRef.current.find(p => p.codigoBarras === codigo)
         if (producto) {
-          carrito.agregarProducto(producto)
-        } else {
+          carritoRef.current.agregarProducto(producto)
+          mostrarNotificacion(`Agregado: ${producto.nombre}`, 'exito')
+        } else if (Date.now() - (avisados.get(codigo) ?? 0) > 5000) {
+          avisados.set(codigo, Date.now())
           mostrarNotificacion(`Producto no encontrado (${codigo})`, 'advertencia')
         }
       })
     })
   }, [todosProductos, carrito, mostrarNotificacion])
+
+  useEffect(() => {
+    if (!encenderCamara || modoIngreso !== 'escaner' || !scannerRef.current) return
+    setEncenderCamara(false)
+    iniciarEscaner()
+  }, [encenderCamara, modoIngreso, iniciarEscaner])
+
+  // El botón Escanear de la barra superior también funciona estando ya en esta pantalla
+  useEffect(() => {
+    if (pideEscaner && !modoEdicion) { setModoIngreso('escaner'); setEncenderCamara(true) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key])
 
   // Detener escáner al desmontar
   useEffect(() => {
@@ -301,6 +321,8 @@ export function NuevaVenta() {
     if (esCredito && modoCliente === 'final')       e.cliente = 'Las ventas a crédito requieren un cliente registrado.'
     if (modoCliente === 'registrado' && !clienteSeleccionado)
                                                    e.cliente = 'Selecciona un cliente de la lista.'
+    if (esCredito && clienteSeleccionado?.bloqueado)
+                                                   e.cliente = 'El cliente está bloqueado y no puede comprar a crédito.'
     setErroresVenta(e)
     return Object.keys(e).length === 0
   }
@@ -345,8 +367,8 @@ export function NuevaVenta() {
         mostrarNotificacion('Venta registrada correctamente', 'exito')
       }
       navegar(RUTAS.ventas)
-    } catch {
-      mostrarNotificacion('No se pudo guardar la venta', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo guardar la venta'), 'error')
     } finally {
       setGuardando(false)
     }
@@ -389,7 +411,7 @@ export function NuevaVenta() {
           <button
             type="button"
             className={estilos.tarjetaModo}
-            onClick={() => { setModoIngreso('escaner'); iniciarEscaner() }}
+            onClick={() => { setModoIngreso('escaner'); setEncenderCamara(true) }}
           >
             <Icono nombre="escanear" tamano={32} />
             <strong>Escanear productos</strong>
@@ -453,6 +475,7 @@ export function NuevaVenta() {
             className={`${estilos.scannerFrame} ${escaneando ? estilos.scannerActivo : ''}`}
             aria-label="Área de escaneo de código de barras"
           >
+            {escaneando && <div className={estilos.guia} aria-hidden="true" />}
             {!escaneando && (
               <div className={estilos.scannerPlaceholder}>
                 <Icono nombre="escanear" tamano={40} />
@@ -462,8 +485,9 @@ export function NuevaVenta() {
           </div>
 
           <p className={estilos.ayuda}>
-            Los productos escaneados se agregarán automáticamente al carrito.
-            Cuando termines, completa el método de pago y el cliente.
+            Muestre un solo código a la vez, centrado en la línea roja. Cada producto se agrega
+            una vez; para sumar otra unidad, retírelo y muéstrelo de nuevo. Cuando termine,
+            complete el método de pago y el cliente.
           </p>
         </section>
       )}

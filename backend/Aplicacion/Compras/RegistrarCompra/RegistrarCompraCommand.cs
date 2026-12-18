@@ -2,8 +2,7 @@ namespace Aplicacion.Compras.RegistrarCompra;
 
 public sealed record RegistrarCompraCommand(
     Guid ProveedorId,
-    Guid PedidoId,
+    DateTime? FechaEntrega,
     IReadOnlyCollection<DetalleRegistrarCompraCommand> Detalles,
-    Guid CuentaInventarioId,
-    Guid CuentaProveedoresPorPagarId
+    Guid? PedidoId = null
 );

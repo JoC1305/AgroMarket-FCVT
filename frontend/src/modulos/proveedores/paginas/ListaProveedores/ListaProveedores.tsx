@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../../hooks/useAuth'
 import { usePermiso } from '../../../../hooks/usePermiso'
@@ -13,9 +13,8 @@ import * as proveedorServicio from '../../../../servicios/proveedor.servicio'
 import { Icono } from '../../../../componentes/comunes/Icono/Icono'
 import { Modal } from '../../../../componentes/comunes/Modal/Modal'
 import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacion'
-import proveedoresData from '../../../../datos/proveedores.json'
-import comprasData    from '../../../../datos/compras.json'
-import productosData  from '../../../../datos/productos.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './ListaProveedores.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -31,22 +30,6 @@ function iniciales(nombre: string) {
   return nombre.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase()
 }
 
-/* Mapas de acceso rápido */
-const comprasPorProveedor: Record<string, Compra[]> = {}
-;(comprasData as unknown as Compra[]).forEach(c => {
-  if (!comprasPorProveedor[c.proveedorId]) comprasPorProveedor[c.proveedorId] = []
-  comprasPorProveedor[c.proveedorId].push(c)
-})
-
-const productoPorId: Record<string, Producto> = Object.fromEntries(
-  (productosData as Producto[]).map(p => [p.id, p])
-)
-
-/* Todas las categorías únicas de suministros disponibles */
-const todasCategorias = [...new Set(
-  (proveedoresData as unknown as Proveedor[]).flatMap(p => p.suministros)
-)].sort()
-
 export function ListaProveedores() {
   const { usuario }             = useAuth()
   const navegar                 = useNavigate()
@@ -55,7 +38,24 @@ export function ListaProveedores() {
   const puedeEditar   = usePermiso('proveedores', 'editar')
   const esAdmin       = usuario?.rol === RolUsuario.Administrador
 
-  const [proveedores, setProveedores] = useState<Proveedor[]>(proveedoresData as unknown as Proveedor[])
+  /* ---- Datos desde la API ---- */
+  const datos = useColecciones(['proveedores', 'compras', 'productos'])
+  const [proveedores, setProveedores] = useState<Proveedor[]>([])
+  useEffect(() => setProveedores(datos.proveedores), [datos.proveedores])
+
+  /* Mapas de acceso rápido */
+  const comprasPorProveedor = useMemo(() => {
+    const mapa: Record<string, Compra[]> = {}
+    datos.compras.forEach(c => { (mapa[c.proveedorId] ??= []).push(c) })
+    return mapa
+  }, [datos.compras])
+
+  const productoPorId: Record<string, Producto> = useMemo(
+    () => Object.fromEntries(datos.productos.map(p => [p.id, p])), [datos.productos])
+
+  /* Todas las categorías únicas de suministros disponibles */
+  const todasCategorias = useMemo(
+    () => [...new Set(proveedores.flatMap(p => p.suministros))].sort(), [proveedores])
 
   /* ---- Filtros ---- */
   const [busqueda, setBusqueda]           = useState('')
@@ -127,8 +127,8 @@ export function ListaProveedores() {
       setProveedores(prev => prev.map(p => p.id === actualizado.id ? actualizado : p))
       mostrarNotificacion('Proveedor actualizado', 'exito')
       setProveedorEditar(null)
-    } catch {
-      mostrarNotificacion('No se pudo actualizar el proveedor', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo actualizar el proveedor'), 'error')
     } finally {
       setGuardandoEditar(false)
     }
@@ -140,8 +140,8 @@ export function ListaProveedores() {
       await proveedorServicio.eliminar(id)
       setProveedores(prev => prev.filter(p => p.id !== id))
       mostrarNotificacion('Proveedor eliminado', 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo eliminar el proveedor', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo eliminar el proveedor'), 'error')
     } finally {
       setConfirmarElim(null)
     }
@@ -153,8 +153,8 @@ export function ListaProveedores() {
       const actualizado = await proveedorServicio.toggleActivo(proveedor.id)
       setProveedores(prev => prev.map(p => p.id === actualizado.id ? actualizado : p))
       mostrarNotificacion(actualizado.activo ? 'Proveedor activado' : 'Proveedor desactivado', 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo cambiar el estado', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo cambiar el estado'), 'error')
     }
   }
 
@@ -381,7 +381,7 @@ export function ListaProveedores() {
                         <span>{formatearFecha(c.fecha)}</span>
                         <span>
                           {c.detalles.map(d =>
-                            `${productoPorId[d.productoId]?.nombre ?? d.productoId} x${d.cantidad}`
+                            `${(d.productoId ? productoPorId[d.productoId]?.nombre : null) ?? d.nombreProducto} x${d.cantidad}`
                           ).join(', ')}
                         </span>
                         <span>{fmt.format(c.total)}</span>

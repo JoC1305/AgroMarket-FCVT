@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../../hooks/useAuth'
 import { usePermiso } from '../../../../hooks/usePermiso'
@@ -14,9 +14,8 @@ import * as ventaServicio from '../../../../servicios/venta.servicio'
 import type { Venta } from '../../../../tipos/venta.tipos'
 import type { Cliente } from '../../../../tipos/cliente.tipos'
 import type { Producto } from '../../../../tipos/producto.tipos'
-import ventasData    from '../../../../datos/ventas.json'
-import productosData from '../../../../datos/productos.json'
-import clientesData  from '../../../../datos/clientes.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './ListaVentas.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -45,14 +44,6 @@ const colorMetodo: Record<MetodoPago, string> = {
   [MetodoPago.Otro]:                  estilos.badgeOtro,
 }
 
-/* Mapas de acceso rápido */
-const productoPorId: Record<string, Producto> = Object.fromEntries(
-  (productosData as Producto[]).map(p => [p.id, p])
-)
-const clientePorId: Record<string, Cliente> = Object.fromEntries(
-  (clientesData as Cliente[]).map(c => [c.id, c])
-)
-
 /* ------------------------------------------------------------------ */
 export function ListaVentas() {
   const { usuario }      = useAuth()
@@ -63,8 +54,16 @@ export function ListaVentas() {
   const puedeEliminar = usePermiso('ventas', 'eliminar')
   const esAdmin       = usuario?.rol === RolUsuario.Administrador
 
-  // Ventas locales (estado en memoria para eliminar)
-  const [ventas, setVentas] = useState<Venta[]>(ventasData as unknown as Venta[])
+  // Datos desde la API
+  const datos = useColecciones(['ventas', 'productos', 'clientes'])
+  const [ventas, setVentas] = useState<Venta[]>([])
+  useEffect(() => setVentas(datos.ventas), [datos.ventas])
+
+  /* Mapas de acceso rápido */
+  const productoPorId: Record<string, Producto> = useMemo(
+    () => Object.fromEntries(datos.productos.map(p => [p.id, p])), [datos.productos])
+  const clientePorId: Record<string, Cliente> = useMemo(
+    () => Object.fromEntries(datos.clientes.map(c => [c.id, c])), [datos.clientes])
 
   // Filtro de período — cast necesario porque el hook es genérico
   const { filtroEstado, setFiltroEstado, datosFiltrados: _ventasPeriodo } =
@@ -104,7 +103,7 @@ export function ListaVentas() {
       const p = productoPorId[d.productoId]
       return s + (p ? (p.precioVenta - p.precioCompra) * d.cantidad : 0)
     }, 0)
-  , 0), [ventasMes])
+  , 0), [ventasMes, productoPorId])
 
   const totalHoy    = ventasHoy.reduce((s, v) => s + v.total, 0)
   const cantidadHoy = ventasHoy.length
@@ -130,9 +129,9 @@ export function ListaVentas() {
     try {
       await ventaServicio.eliminar(id)
       setVentas(prev => prev.filter(v => v.id !== id))
-      mostrarNotificacion('Venta eliminada', 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo eliminar la venta', 'error')
+      mostrarNotificacion('Venta cancelada y stock devuelto al inventario', 'exito')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo cancelar la venta'), 'error')
     } finally {
       setConfirmarElim(null)
     }
@@ -341,7 +340,7 @@ export function ListaVentas() {
                                 <button
                                   type="button"
                                   className={`${estilos.botonAccion} ${estilos.botonEliminar}`}
-                                  title="Eliminar"
+                                  title="Cancelar venta"
                                   onClick={() => setConfirmarElim(venta)}
                                 >
                                   <Icono nombre="eliminar" tamano={15} />
@@ -409,16 +408,16 @@ export function ListaVentas() {
       {/* ---- Modal confirmar eliminar ---- */}
       <Modal
         abierto={confirmarElim !== null}
-        titulo="Confirmar eliminación"
+        titulo="Cancelar venta"
         onCerrar={() => setConfirmarElim(null)}
         ancho="pequeno"
       >
         {confirmarElim && (
           <div className={estilos.confirmarElim}>
-            <p>¿Eliminar la venta <strong>{confirmarElim.id}</strong> del {formatearFecha(confirmarElim.fecha)}?</p>
+            <p>¿Cancelar la venta <strong>{confirmarElim.numeroFactura}</strong> del {formatearFecha(confirmarElim.fecha)}? Los productos regresarán al inventario.</p>
             <div className={estilos.botonesConfirmar}>
-              <button type="button" className={estilos.botonSecundario} onClick={() => setConfirmarElim(null)}>Cancelar</button>
-              <button type="button" className={estilos.botonPeligro} onClick={() => eliminarVenta(confirmarElim.id)}>Eliminar</button>
+              <button type="button" className={estilos.botonSecundario} onClick={() => setConfirmarElim(null)}>Volver</button>
+              <button type="button" className={estilos.botonPeligro} onClick={() => eliminarVenta(confirmarElim.id)}>Cancelar venta</button>
             </div>
           </div>
         )}

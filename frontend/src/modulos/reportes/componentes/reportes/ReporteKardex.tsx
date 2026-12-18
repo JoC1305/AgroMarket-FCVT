@@ -7,9 +7,7 @@ import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacio
 import type { MovimientoInventario, Producto } from '../../../../tipos/producto.tipos'
 import type { Usuario } from '../../../../tipos/usuario.tipos'
 import { TipoMovimiento } from '../../../../tipos/producto.tipos'
-import movimientosData from '../../../../datos/movimientos.json'
-import productosData   from '../../../../datos/productos.json'
-import usuariosData    from '../../../../datos/usuarios.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmtF = (iso: string) =>
@@ -18,12 +16,6 @@ const fmtF = (iso: string) =>
     hour: '2-digit', minute: '2-digit',
   }).format(new Date(iso))
 
-const movimientos = movimientosData as unknown as MovimientoInventario[]
-const productos   = productosData   as Producto[]
-const usuarioMap  = Object.fromEntries(
-  (usuariosData as unknown as Usuario[]).map(u => [String(u.id), u.nombre])
-)
-const prodMap = Object.fromEntries(productos.map(p => [p.id, p.nombre]))
 
 const colorTipo: Record<TipoMovimiento, string> = {
   [TipoMovimiento.Compra]:     'color:#003d28;background:#e8f3ee',
@@ -33,6 +25,13 @@ const colorTipo: Record<TipoMovimiento, string> = {
 }
 
 export function ReporteKardex() {
+  const { movimientos: movimientosData, productos: productosData, usuarios: usuariosData } = useColecciones(['movimientos', 'productos', 'usuarios'])
+  const movimientos = movimientosData as unknown as MovimientoInventario[]
+  const productos   = productosData   as Producto[]
+  const usuarioMap  = Object.fromEntries(
+    (usuariosData as unknown as Usuario[]).map(u => [String(u.id), u.nombre])
+  )
+  const prodMap = Object.fromEntries(productos.map(p => [p.id, p.nombre]))
   const [productoId, setProductoId] = useState<string>('todos')
 
   const filtrados = useMemo(() =>
@@ -40,7 +39,7 @@ export function ReporteKardex() {
       ? movimientos
       : movimientos.filter(m => m.productoId === productoId)
     ).sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime()),
-    [productoId]
+    [productoId, movimientos, productos, usuarioMap, prodMap]
   )
 
   // Gráfica: evolución del stock resultante en el tiempo
@@ -50,7 +49,7 @@ export function ReporteKardex() {
       stock: m.stockResultante,
       tipo: m.tipo,
     })),
-    [filtrados]
+    [filtrados, movimientos, productos, usuarioMap, prodMap]
   )
 
   const paginacion = usePaginacion(
@@ -83,7 +82,7 @@ export function ReporteKardex() {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis dataKey="idx" tick={{ fontSize: 10 }} label={{ value: 'Movimiento', position: 'insideBottom', offset: -2, fontSize: 10 }} />
             <YAxis tick={{ fontSize: 10 }} />
-            <Tooltip formatter={(v: number) => `${v} unidades`} />
+            <Tooltip formatter={(v) => `${v} unidades`} />
             <Line type="stepAfter" dataKey="stock" name="Stock resultante" stroke="#003d28" strokeWidth={2} dot={{ r: 3 }} />
           </LineChart>
         </ResponsiveContainer>
@@ -120,7 +119,7 @@ export function ReporteKardex() {
                       <strong className={estilos.cen}>{m.cantidad}</strong>
                       <span className={estilos.cen}>{m.stockAnterior}</span>
                       <strong className={estilos.cen}>{m.stockResultante}</strong>
-                      <span style={{ fontSize: '0.75rem' }}>{usuarioMap[m.usuarioId] ?? m.usuarioId}</span>
+                      <span style={{ fontSize: '0.75rem' }}>{m.usuarioId ? (usuarioMap[m.usuarioId] ?? m.usuarioId) : '—'}</span>
                     </div>
                   )
                 })

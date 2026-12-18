@@ -23,11 +23,26 @@ public sealed class RepositorioCredito : IRepositorioCredito
         return contextoDb.Creditos.Include(credito => credito.Pagos).FirstOrDefaultAsync(credito => credito.Id == id, cancellationToken);
     }
 
+    public Task<Credito?> ObtenerPorVentaAsync(Guid ventaId, CancellationToken cancellationToken = default)
+    {
+        return contextoDb.Creditos.Include(credito => credito.Pagos).FirstOrDefaultAsync(credito => credito.VentaId == ventaId, cancellationToken);
+    }
+
     public async Task<IReadOnlyCollection<Credito>> ObtenerTodosAsync(CancellationToken cancellationToken = default)
+    {
+        // Con seguimiento de cambios para poder marcar como vencidos los creditos atrasados al consultarlos.
+        return await contextoDb.Creditos
+            .Include(credito => credito.Pagos)
+            .OrderByDescending(credito => credito.FechaApertura)
+            .ToArrayAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyCollection<Credito>> ObtenerPorClienteAsync(Guid clienteId, CancellationToken cancellationToken = default)
     {
         return await contextoDb.Creditos
             .AsNoTracking()
             .Include(credito => credito.Pagos)
+            .Where(credito => credito.ClienteId == clienteId)
             .OrderByDescending(credito => credito.FechaApertura)
             .ToArrayAsync(cancellationToken);
     }
@@ -35,5 +50,10 @@ public sealed class RepositorioCredito : IRepositorioCredito
     public Task<bool> ExisteParaVentaAsync(Guid ventaId, CancellationToken cancellationToken = default)
     {
         return contextoDb.Creditos.AnyAsync(credito => credito.VentaId == ventaId, cancellationToken);
+    }
+
+    public void Eliminar(Credito credito)
+    {
+        contextoDb.Creditos.Remove(credito);
     }
 }

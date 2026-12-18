@@ -1,8 +1,8 @@
-// Configuración de la API
-// Cuando el backend esté listo, actualizar VITE_API_URL en el archivo .env
-// y reemplazar la implementación de cada servicio por llamadas HTTP
+// Configuración de la API del backend (.NET)
+// En desarrollo apunta a http://localhost:5005/api (perfil "http" de launchSettings.json).
+// Para otro servidor, defina VITE_API_URL en el archivo frontend/.env (ver .env.example).
 
 export const configuracionApi = {
-  urlBase: import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api',
-  tiempoEsperaMs: 10_000,
+  urlBase: (import.meta.env.VITE_API_URL ?? 'http://localhost:5005/api').replace(/\/$/, ''),
+  tiempoEsperaMs: 15_000,
 } as const

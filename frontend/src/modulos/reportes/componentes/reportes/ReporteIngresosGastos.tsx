@@ -5,24 +5,22 @@ import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/Filtro
 import type { Venta } from '../../../../tipos/venta.tipos'
 import type { Gasto } from '../../../../tipos/gasto.tipos'
 import type { Credito } from '../../../../tipos/credito.tipos'
-import ventasData   from '../../../../datos/ventas.json'
-import gastosData   from '../../../../datos/gastos.json'
-import comprasData  from '../../../../datos/compras.json'
-import creditosData from '../../../../datos/creditos.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
-const ventas   = ventasData   as unknown as Venta[]
-const gastos   = gastosData   as unknown as Gasto[]
-const creditos = creditosData as unknown as Credito[]
-const compras  = comprasData  as unknown as { fecha: string; total: number }[]
 
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteIngresosGastos({ filtro }: Props) {
-  const ventasFiltradas  = useMemo(() => ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro])
-  const gastosFiltrados  = useMemo(() => gastos.filter(g => estaEnPeriodo(g.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro])
-  const comprasFiltradas = useMemo(() => compras.filter(c => estaEnPeriodo(c.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro])
+  const { ventas: ventasData, gastos: gastosData, compras: comprasData, creditos: creditosData } = useColecciones(['ventas', 'gastos', 'compras', 'creditos'])
+  const ventas   = ventasData   as unknown as Venta[]
+  const gastos   = gastosData   as unknown as Gasto[]
+  const creditos = creditosData as unknown as Credito[]
+  const compras  = comprasData.filter(c => c.estado !== 'Cancelado')
+  const ventasFiltradas  = useMemo(() => ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro, ventas, gastos, creditos, compras])
+  const gastosFiltrados  = useMemo(() => gastos.filter(g => estaEnPeriodo(g.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro, ventas, gastos, creditos, compras])
+  const comprasFiltradas = useMemo(() => compras.filter(c => estaEnPeriodo(c.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro, ventas, gastos, creditos, compras])
 
   const ventasContado  = ventasFiltradas.filter(v => !v.esCredito).reduce((s, v) => s + v.total, 0)
   const cobrosCredito  = creditos.flatMap(c => c.pagos)
@@ -51,7 +49,7 @@ export function ReporteIngresosGastos({ filtro }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={v => `$${v}`} />
             <YAxis type="category" dataKey="concepto" tick={{ fontSize: 10 }} width={160} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Bar dataKey="monto" name="Monto" radius={[0, 4, 4, 0]}>
               {grafData.map((d, i) => (
                 <rect key={i} fill={d.fill} />

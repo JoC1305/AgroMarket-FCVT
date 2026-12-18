@@ -13,6 +13,7 @@ import * as productoServicio from '../../../../servicios/producto.servicio'
 import * as categoriaServicio from '../../../../servicios/categoria.servicio'
 import type { Producto } from '../../../../tipos/producto.tipos'
 import type { Categoria } from '../../../../tipos/categoria.tipos'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './ListaProductos.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -128,7 +129,7 @@ export function ListaProductos() {
     const filas = [
       ['Nombre', 'Código de barras', 'Categoría', 'Stock', 'Stock mínimo', 'Precio compra', 'Precio venta', 'Ganancia', 'Estado'],
       ...filtrados.map(p => [
-        p.nombre, p.codigoBarras,
+        p.nombre, p.codigoBarras ?? '',
         catPorId[p.idCategoria]?.nombre ?? '',
         String(p.stock), String(p.stockMinimo),
         fmt.format(p.precioCompra), fmt.format(p.precioVenta),
@@ -147,10 +148,11 @@ export function ListaProductos() {
   async function eliminarProducto(id: string) {
     try {
       await productoServicio.eliminar(id)
-      setProductos(prev => prev.filter(p => p.id !== id))
-      mostrarNotificacion('Producto eliminado correctamente', 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo eliminar el producto', 'error')
+      // En el backend "eliminar" desactiva el producto para conservar su historial de ventas y compras.
+      setProductos(prev => prev.map(p => p.id === id ? { ...p, activo: false } : p))
+      mostrarNotificacion('Producto desactivado correctamente', 'exito')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo eliminar el producto'), 'error')
     } finally {
       setConfirmarEliminar(null)
     }

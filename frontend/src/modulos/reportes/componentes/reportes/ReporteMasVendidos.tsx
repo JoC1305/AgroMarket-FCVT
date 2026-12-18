@@ -4,20 +4,20 @@ import { estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
 import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
 import type { Venta } from '../../../../tipos/venta.tipos'
 import type { Producto } from '../../../../tipos/producto.tipos'
-import ventasData   from '../../../../datos/ventas.json'
-import productosData from '../../../../datos/productos.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt     = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
-const ventas  = ventasData   as unknown as Venta[]
-const prodMap = Object.fromEntries((productosData as Producto[]).map(p => [p.id, p.nombre]))
 
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteMasVendidos({ filtro }: Props) {
+  const { ventas: ventasData, productos: productosData } = useColecciones(['ventas', 'productos'])
+  const ventas  = ventasData   as unknown as Venta[]
+  const prodMap = Object.fromEntries((productosData as Producto[]).map(p => [p.id, p.nombre]))
   const filtradas = useMemo(() =>
     ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)),
-    [filtro]
+    [filtro, ventas, prodMap]
   )
 
   const datos = useMemo(() => {
@@ -35,7 +35,7 @@ export function ReporteMasVendidos({ filtro }: Props) {
         cantidad: c.cantidad, total: c.total,
         porcentaje: totalCantidad ? (c.cantidad / totalCantidad) * 100 : 0,
       }))
-  }, [filtradas])
+  }, [filtradas, ventas, prodMap])
 
   const grafData = datos.slice(0, 8).map(d => ({ nombre: d.nombre.slice(0, 20), cantidad: d.cantidad }))
 

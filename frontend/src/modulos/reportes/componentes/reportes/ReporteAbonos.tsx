@@ -6,27 +6,27 @@ import { estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
 import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
 import type { Credito, PagoCredito } from '../../../../tipos/credito.tipos'
 import type { Cliente } from '../../../../tipos/cliente.tipos'
-import creditosData from '../../../../datos/creditos.json'
-import clientesData from '../../../../datos/clientes.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const fmtF = (iso: string) => new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
 
-const creditos   = creditosData as unknown as Credito[]
-const clienteMap = Object.fromEntries((clientesData as unknown as Cliente[]).map(c => [c.id, c.nombre]))
 
 interface AbonoFlat extends PagoCredito { creditoId: string; clienteId: string }
-const todosAbonos: AbonoFlat[] = creditos.flatMap(c =>
-  c.pagos.map(p => ({ ...p, creditoId: c.id, clienteId: c.clienteId }))
-)
 
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteAbonos({ filtro }: Props) {
+  const { creditos: creditosData, clientes: clientesData } = useColecciones(['creditos', 'clientes'])
+  const creditos   = creditosData as unknown as Credito[]
+  const clienteMap = Object.fromEntries((clientesData as unknown as Cliente[]).map(c => [c.id, c.nombre]))
+  const todosAbonos: AbonoFlat[] = creditos.flatMap(c =>
+    c.pagos.map(p => ({ ...p, creditoId: c.id, clienteId: c.clienteId }))
+  )
   const filtrados = useMemo(() =>
     todosAbonos.filter(a => estaEnPeriodo(a.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)),
-    [filtro]
+    [filtro, creditos, clienteMap, todosAbonos]
   )
 
   const totalRecuperado = filtrados.reduce((s, a) => s + a.monto, 0)
@@ -44,7 +44,7 @@ export function ReporteAbonos({ filtro }: Props) {
         dia: new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit' }).format(new Date(dia)),
         total,
       }))
-  }, [filtrados])
+  }, [filtrados, creditos, clienteMap, todosAbonos])
 
   const paginacion = usePaginacion(filtrados, 10)
 
@@ -58,7 +58,7 @@ export function ReporteAbonos({ filtro }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis dataKey="dia" tick={{ fontSize: 11 }} />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `$${v}`} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Bar dataKey="total" name="Abonado" fill="#0d6a55" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
