@@ -5,6 +5,7 @@ using Infraestructura;
 using Infraestructura.Persistencia;
 using Infraestructura.Seguridad;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -52,8 +53,17 @@ var origenes = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>()
 builder.Services.AddCors(opciones => opciones.AddPolicy(PoliticaFrontend, politica =>
     politica.WithOrigins(origenes).AllowAnyHeader().AllowAnyMethod()));
 
+// Detrás de un proxy (Vercel, Render) la API recibe HTTP; se respeta el esquema original (HTTPS) del cliente.
+builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
+{
+    opciones.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    opciones.KnownIPNetworks.Clear();
+    opciones.KnownProxies.Clear();
+});
+
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
 
@@ -68,12 +78,10 @@ if (builder.Configuration.GetValue("BaseDatos:InicializarAlArrancar", true))
     await scope.ServiceProvider.GetRequiredService<InicializadorBaseDatos>().InicializarAsync();
 }
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
-
 app.UseCors(PoliticaFrontend);
+
+// Ruta simple para comprobar que la API está en línea (no requiere sesión).
+app.MapGet("/api/estado", () => Results.Ok(new { estado = "ok", servicio = "AgroMarket FCVT API" }));
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
