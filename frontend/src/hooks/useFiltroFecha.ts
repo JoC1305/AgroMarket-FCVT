@@ -5,28 +5,28 @@ import type { EstadoFiltroPeriodo, PeriodoFiltro } from '../componentes/comunes/
 /*  Helpers de fecha                                                   */
 /* ------------------------------------------------------------------ */
 
-/** Devuelve la fecha de hoy como string YYYY-MM-DD */
+/** Fecha local (no UTC) de un Date como string YYYY-MM-DD */
+export function fechaLocalISO(fecha: Date): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0')
+  const dia = String(fecha.getDate()).padStart(2, '0')
+  return `${fecha.getFullYear()}-${mes}-${dia}`
+}
+
+/** Devuelve la fecha de hoy (hora local) como string YYYY-MM-DD */
 export function hoyISO(): string {
-  return new Date().toISOString().slice(0, 10)
+  return fechaLocalISO(new Date())
 }
 
 /**
- * Devuelve la fecha más reciente de un array de objetos con campo fecha.
- * Si no hay datos o la fecha más reciente es futura, devuelve hoy.
- * Útil para inicializar el filtro con datos mock que pueden ser del pasado.
+ * Fecha de referencia para las métricas "de hoy" y "del mes".
+ * Antes devolvía la fecha más reciente de los datos de prueba; con datos reales de la API
+ * la referencia es siempre la fecha actual. Se conserva la firma para no cambiar las pantallas.
  */
 export function fechaReferenciaISO<T extends object>(
-  datos: T[],
-  campoFecha: keyof T | string = 'fecha',
+  _datos: T[],
+  _campoFecha: keyof T | string = 'fecha',
 ): string {
-  if (datos.length === 0) return hoyISO()
-  const max = datos.reduce((mas, item) => {
-    const val = (item as Record<string, unknown>)[campoFecha as string]
-    if (typeof val !== 'string') return mas
-    return val > mas ? val : mas
-  }, '')
-  if (!max) return hoyISO()
-  return max.slice(0, 10)
+  return hoyISO()
 }
 
 /** Calcula inicio y fin de semana (lunes-domingo) para una fecha dada */

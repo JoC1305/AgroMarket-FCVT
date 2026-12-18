@@ -31,5 +31,5 @@ export interface MovimientoInventario {
   stockResultante: number
   fecha: string           // ISO 8601
   observacion: string
-  usuarioId: string
+  usuarioId?: string      // el backend no registra el usuario del movimiento
 }

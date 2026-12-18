@@ -1,46 +1,55 @@
 import type { Cliente } from '../tipos/cliente.tipos'
-import datos from '../datos/clientes.json'
-
-let clientes: Cliente[] = datos as Cliente[]
+import { http, type RespuestaCreado } from './http'
 
 export async function obtenerTodos(): Promise<Cliente[]> {
-  return clientes
+  return http.get<Cliente[]>('/clientes')
 }
 
 export async function obtenerPorId(id: string): Promise<Cliente> {
-  const cliente = clientes.find((c) => c.id === id)
-  if (!cliente) throw new Error(`Cliente con id ${id} no encontrado`)
-  return cliente
+  return http.get<Cliente>(`/clientes/${id}`)
 }
 
 export async function obtenerPorCedula(cedula: string): Promise<Cliente | null> {
-  return clientes.find((c) => c.cedula === cedula) ?? null
+  const lista = await http.get<Cliente[]>(`/clientes?busqueda=${encodeURIComponent(cedula.trim())}`)
+  return lista.find((c) => c.cedula === cedula.trim()) ?? null
 }
 
-export async function crear(datos_: Omit<Cliente, 'id'>): Promise<Cliente> {
-  const nuevo: Cliente = { ...datos_, id: `cli-${Date.now()}` }
-  clientes = [...clientes, nuevo]
-  return nuevo
+export async function crear(datos: Omit<Cliente, 'id' | 'fechaRegistro' | 'bloqueado'> & Partial<Pick<Cliente, 'fechaRegistro' | 'bloqueado'>>): Promise<Cliente> {
+  const { id } = await http.post<RespuestaCreado>('/clientes', {
+    cedula: datos.cedula,
+    nombre: datos.nombre,
+    telefono: datos.telefono,
+    correo: datos.correo,
+  })
+  return obtenerPorId(id)
 }
 
 export async function actualizar(id: string, cambios: Partial<Omit<Cliente, 'id'>>): Promise<Cliente> {
-  const indice = clientes.findIndex((c) => c.id === id)
-  if (indice === -1) throw new Error(`Cliente con id ${id} no encontrado`)
-  const actualizado = { ...clientes[indice], ...cambios }
-  clientes = clientes.map((c) => (c.id === id ? actualizado : c))
-  return actualizado
+  const actual = await obtenerPorId(id)
+  const nuevo = { ...actual, ...cambios }
+  await http.put(`/clientes/${id}`, {
+    cedula: nuevo.cedula,
+    nombre: nuevo.nombre,
+    telefono: nuevo.telefono,
+    correo: nuevo.correo,
+  })
+  if (cambios.bloqueado !== undefined && cambios.bloqueado !== actual.bloqueado) {
+    await http.patch(`/clientes/${id}/bloqueo`, { bloqueado: cambios.bloqueado })
+  }
+  return obtenerPorId(id)
 }
 
+/** Solo se pueden eliminar clientes sin ventas ni créditos; el backend lo valida. */
 export async function eliminar(id: string): Promise<void> {
-  const existe = clientes.some((c) => c.id === id)
-  if (!existe) throw new Error(`Cliente con id ${id} no encontrado`)
-  clientes = clientes.filter((c) => c.id !== id)
+  await http.delete(`/clientes/${id}`)
 }
 
 export async function bloquear(id: string): Promise<Cliente> {
-  return actualizar(id, { bloqueado: true })
+  await http.patch(`/clientes/${id}/bloqueo`, { bloqueado: true })
+  return obtenerPorId(id)
 }
 
 export async function desbloquear(id: string): Promise<Cliente> {
-  return actualizar(id, { bloqueado: false })
+  await http.patch(`/clientes/${id}/bloqueo`, { bloqueado: false })
+  return obtenerPorId(id)
 }

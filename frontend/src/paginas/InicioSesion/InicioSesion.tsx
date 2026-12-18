@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useNotificacion } from '../../hooks/useNotificacion'
 import * as usuarioServicio from '../../servicios/usuario.servicio'
+import { mensajeError } from '../../servicios/http'
 import { RUTAS } from '../../constantes/rutas'
 import logoUrl from '@/assets/logo.png'
 import estilos from './InicioSesion.module.css'
@@ -28,8 +29,8 @@ export function InicioSesion() {
       iniciarSesion(sesion)
       mostrarNotificacion(`Bienvenido, ${sesion.nombre}`, 'exito')
       navegar(RUTAS.inicio, { replace: true })
-    } catch {
-      setError('Correo o contraseña incorrectos')
+    } catch (err) {
+      setError(mensajeError(err, 'Correo o contraseña incorrectos'))
     } finally {
       setCargando(false)
     }
