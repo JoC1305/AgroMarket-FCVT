@@ -6,6 +6,6 @@ public sealed record RegistrarCreditoCommand(
     Guid UsuarioId,
     decimal Monto,
     DateTime FechaVencimiento,
-    Guid CuentaClientesPorCobrarId,
-    Guid CuentaVentasId
+    Guid? CuentaClientesPorCobrarId = null,
+    Guid? CuentaVentasId = null
 );

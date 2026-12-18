@@ -1,16 +1,28 @@
+using Api.Comun;
 using Aplicacion.Comun.CQRS;
-using Aplicacion.Comun.Resultados;
+using Aplicacion.Creditos.ObtenerCredito;
 using Aplicacion.Creditos.ObtenerCreditos;
 using Aplicacion.Creditos.RegistrarCredito;
 using Aplicacion.Creditos.RegistrarPagoCredito;
+using Dominio.Entidades.Ventas;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
+/// <summary>CU-10 Gestionar creditos y CU-11 Registrar pago de credito.</summary>
 [ApiController]
 [Route("api/creditos")]
 public sealed class CreditosController : ControllerBase
 {
+    public sealed record RegistrarPagoCreditoRequest(
+        decimal Monto,
+        MetodoPago? MetodoPago,
+        string? Observacion,
+        Guid? CuentaCajaBancoId = null,
+        Guid? CuentaClientesPorCobrarId = null
+    );
+
+    /// <summary>Normalmente los creditos se abren solos al registrar una venta a credito.</summary>
     [HttpPost]
     public async Task<IResult> Registrar(
         RegistrarCreditoCommand command,
@@ -19,10 +31,9 @@ public sealed class CreditosController : ControllerBase
     )
     {
         var result = await handler.Handle(command, cancellationToken);
-
         return result.EsExitoso
             ? Results.Created($"/api/creditos/{result.Valor}", new { Id = result.Valor })
-            : CrearRespuestaError(result);
+            : result.ARespuestaError();
     }
 
     [HttpPost("{creditoId:guid}/pagos")]
@@ -36,30 +47,31 @@ public sealed class CreditosController : ControllerBase
         var command = new RegistrarPagoCreditoCommand(
             creditoId,
             request.Monto,
-            request.MetodoPago,
+            request.MetodoPago ?? MetodoPago.Efectivo,
             request.CuentaCajaBancoId,
             request.CuentaClientesPorCobrarId,
             request.Observacion
         );
 
         var result = await handler.Handle(command, cancellationToken);
-
-        return result.EsExitoso ? Results.NoContent() : CrearRespuestaError(result);
+        return result.EsExitoso ? Results.NoContent() : result.ARespuestaError();
     }
 
     [HttpGet]
     public async Task<IResult> ObtenerTodos(
+        [FromQuery] Guid? clienteId,
         IQueryHandler<ObtenerCreditosQuery, IReadOnlyCollection<CreditoDto>> handler,
         CancellationToken cancellationToken
     )
     {
-        var result = await handler.Handle(new ObtenerCreditosQuery(), cancellationToken);
-
-        return result.EsExitoso ? Results.Ok(result.Valor) : CrearRespuestaError(result);
+        var result = await handler.Handle(new ObtenerCreditosQuery(clienteId), cancellationToken);
+        return result.EsExitoso ? Results.Ok(result.Valor) : result.ARespuestaError();
     }
 
-    private static IResult CrearRespuestaError(Result result)
+    [HttpGet("{id:guid}")]
+    public async Task<IResult> ObtenerPorId(Guid id, IQueryHandler<ObtenerCreditoQuery, CreditoDto> handler, CancellationToken cancellationToken)
     {
-        return Results.BadRequest(new { result.Error.Codigo, result.Error.Mensaje });
+        var result = await handler.Handle(new ObtenerCreditoQuery(id), cancellationToken);
+        return result.EsExitoso ? Results.Ok(result.Valor) : result.ARespuestaError();
     }
 }

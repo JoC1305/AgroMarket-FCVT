@@ -1,4 +1,5 @@
 using Aplicacion.Compras.CambiarEstadoCompra;
+using Aplicacion.Creditos.ObtenerCredito;
 using Aplicacion.Ventas.ObtenerVenta;
 using Aplicacion.Categorias.CrearCategoria;
 using Aplicacion.Categorias.ObtenerCategorias;
@@ -61,6 +62,9 @@ public static class DependencyInjection
         // Ventas y compras
         services.AddScoped<IQueryHandler<ObtenerVentaQuery, VentaDto>, ObtenerVentaQueryHandler>();
         services.AddScoped<ICommandHandler<CambiarEstadoCompraCommand>, CambiarEstadoCompraCommandHandler>();
+
+        // Creditos
+        services.AddScoped<IQueryHandler<ObtenerCreditoQuery, CreditoDto>, ObtenerCreditoQueryHandler>();
 
         return services;
     }

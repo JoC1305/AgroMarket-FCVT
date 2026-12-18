@@ -41,8 +41,8 @@ public sealed class RegistrarCreditoCommandHandler : ICommandHandler<RegistrarCr
             );
 
             var asiento = AsientoContable.Crear($"Registro de credito por venta {command.VentaId}");
-            asiento.AgregarDetalle(command.CuentaClientesPorCobrarId, command.Monto, 0);
-            asiento.AgregarDetalle(command.CuentaVentasId, 0, command.Monto);
+            asiento.AgregarDetalle(command.CuentaClientesPorCobrarId ?? CuentasPredeterminadas.ClientesPorCobrar, command.Monto, 0);
+            asiento.AgregarDetalle(command.CuentaVentasId ?? CuentasPredeterminadas.Ventas, 0, command.Monto);
 
             await repositorioCredito.AgregarAsync(credito, cancellationToken);
             await repositorioAsientoContable.AgregarAsync(asiento, cancellationToken);
