@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Aplicacion.Comun.Resultados;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Api.Comun;
 
@@ -12,5 +14,11 @@ public static class ExtensionesResultado
             || result.Error.Codigo.EndsWith(".NoEncontrada", StringComparison.Ordinal)
             ? Results.NotFound(cuerpo)
             : Results.BadRequest(cuerpo);
+    }
+
+    public static Guid ObtenerUsuarioId(this ClaimsPrincipal usuario)
+    {
+        var valor = usuario.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? usuario.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(valor, out var id) ? id : Guid.Empty;
     }
 }

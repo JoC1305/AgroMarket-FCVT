@@ -6,6 +6,7 @@ using Aplicacion.Ventas.ObtenerVenta;
 using Aplicacion.Ventas.ObtenerVentas;
 using Aplicacion.Ventas.RegistrarVenta;
 using Dominio.Entidades.Ventas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
@@ -13,6 +14,7 @@ namespace Api.Controllers;
 /// <summary>CU-05 Gestionar ventas (admin) / CU-02 y CU-10 del vendedor.</summary>
 [ApiController]
 [Route("api/ventas")]
+[Authorize]
 public sealed class VentasController : ControllerBase
 {
     [HttpPost]
@@ -22,7 +24,13 @@ public sealed class VentasController : ControllerBase
         CancellationToken cancellationToken
     )
     {
-        var result = await handler.Handle(command, cancellationToken);
+        // El usuario que registra la venta es siempre el de la sesion; solo el administrador puede fijar otra fecha.
+        var esAdministrador = User.IsInRole(Roles.Administrador);
+        var result = await handler.Handle(command with
+        {
+            UsuarioId = User.ObtenerUsuarioId(),
+            Fecha = esAdministrador ? command.Fecha : null,
+        }, cancellationToken);
 
         return result.EsExitoso
             ? Results.Created($"/api/ventas/{result.Valor}", new { Id = result.Valor })
@@ -46,10 +54,12 @@ public sealed class VentasController : ControllerBase
     [HttpPut("{id:guid}")]
     public async Task<IResult> Actualizar(Guid id, ActualizarVentaCommand command, ICommandHandler<ActualizarVentaCommand> handler, CancellationToken cancellationToken)
     {
-        var result = await handler.Handle(command with { Id = id }, cancellationToken);
+        var esAdministrador = User.IsInRole(Roles.Administrador);
+        var result = await handler.Handle(command with { Id = id, Fecha = esAdministrador ? command.Fecha : null }, cancellationToken);
         return result.EsExitoso ? Results.NoContent() : result.ARespuestaError();
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpPatch("{id:guid}/estado")]
     public async Task<IResult> CambiarEstado(Guid id, CambiarEstadoVentaCommand command, ICommandHandler<CambiarEstadoVentaCommand> handler, CancellationToken cancellationToken)
     {
@@ -58,6 +68,7 @@ public sealed class VentasController : ControllerBase
     }
 
     /// <summary>Las ventas no se borran: se cancelan devolviendo el stock.</summary>
+    [Authorize(Roles = Roles.Administrador)]
     [HttpDelete("{id:guid}")]
     public async Task<IResult> Eliminar(Guid id, ICommandHandler<CambiarEstadoVentaCommand> handler, CancellationToken cancellationToken)
     {

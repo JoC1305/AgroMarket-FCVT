@@ -5,6 +5,7 @@ using Aplicacion.Proveedores.CambiarEstadoProveedor;
 using Aplicacion.Proveedores.CrearProveedor;
 using Aplicacion.Proveedores.EliminarProveedor;
 using Aplicacion.Proveedores.ObtenerProveedores;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
@@ -12,6 +13,7 @@ namespace Api.Controllers;
 /// <summary>CU-08 Gestionar proveedores.</summary>
 [ApiController]
 [Route("api/proveedores")]
+[Authorize]
 public sealed class ProveedoresController : ControllerBase
 {
     [HttpGet]
@@ -42,6 +44,7 @@ public sealed class ProveedoresController : ControllerBase
         return result.EsExitoso ? Results.NoContent() : result.ARespuestaError();
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpDelete("{id:guid}")]
     public async Task<IResult> Eliminar(Guid id, ICommandHandler<EliminarProveedorCommand> handler, CancellationToken ct)
     {

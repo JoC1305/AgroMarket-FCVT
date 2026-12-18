@@ -6,6 +6,7 @@ using Aplicacion.Clientes.EliminarCliente;
 using Aplicacion.Clientes.ObtenerCliente;
 using Aplicacion.Clientes.ObtenerClientes;
 using Aplicacion.Comun.CQRS;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
@@ -13,6 +14,7 @@ namespace Api.Controllers;
 /// <summary>CU-09 Gestionar clientes (admin) / CU-07 y CU-08 del vendedor: buscar y registrar cliente.</summary>
 [ApiController]
 [Route("api/clientes")]
+[Authorize]
 public sealed class ClientesController : ControllerBase
 {
     [HttpGet]
@@ -43,6 +45,7 @@ public sealed class ClientesController : ControllerBase
         return result.EsExitoso ? Results.NoContent() : result.ARespuestaError();
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpPatch("{id:guid}/bloqueo")]
     public async Task<IResult> CambiarBloqueo(Guid id, CambiarBloqueoClienteCommand command, ICommandHandler<CambiarBloqueoClienteCommand> handler, CancellationToken ct)
     {
@@ -50,6 +53,7 @@ public sealed class ClientesController : ControllerBase
         return result.EsExitoso ? Results.NoContent() : result.ARespuestaError();
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpDelete("{id:guid}")]
     public async Task<IResult> Eliminar(Guid id, ICommandHandler<EliminarClienteCommand> handler, CancellationToken ct)
     {

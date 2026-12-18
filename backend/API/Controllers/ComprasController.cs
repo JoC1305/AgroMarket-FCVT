@@ -6,6 +6,7 @@ using Aplicacion.Compras.EliminarCompra;
 using Aplicacion.Compras.ObtenerCompra;
 using Aplicacion.Compras.ObtenerCompras;
 using Aplicacion.Compras.RegistrarCompra;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
@@ -13,6 +14,7 @@ namespace Api.Controllers;
 /// <summary>CU-06 Gestionar compras y CU-07 Cambiar estado de compra.</summary>
 [ApiController]
 [Route("api/compras")]
+[Authorize]
 public sealed class ComprasController : ControllerBase
 {
     [HttpPost]
@@ -42,6 +44,7 @@ public sealed class ComprasController : ControllerBase
         return result.EsExitoso ? Results.Ok(result.Valor) : result.ARespuestaError();
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpPut("{id:guid}")]
     public async Task<IResult> Actualizar(Guid id, ActualizarCompraCommand command, ICommandHandler<ActualizarCompraCommand> handler, CancellationToken cancellationToken)
     {
@@ -56,6 +59,7 @@ public sealed class ComprasController : ControllerBase
         return result.EsExitoso ? Results.NoContent() : result.ARespuestaError();
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpDelete("{id:guid}")]
     public async Task<IResult> Eliminar(Guid id, ICommandHandler<EliminarCompraCommand> handler, CancellationToken cancellationToken)
     {

@@ -9,6 +9,11 @@ using Aplicacion.Creditos.ObtenerCredito;
 using Aplicacion.Proveedores.ActualizarProveedor;
 using Aplicacion.Proveedores.CambiarEstadoProveedor;
 using Aplicacion.Proveedores.EliminarProveedor;
+using Aplicacion.Usuarios.ActualizarUsuario;
+using Aplicacion.Usuarios.CrearUsuario;
+using Aplicacion.Usuarios.EliminarUsuario;
+using Aplicacion.Usuarios.IniciarSesion;
+using Aplicacion.Usuarios.ObtenerUsuarios;
 using Aplicacion.Ventas.ObtenerVenta;
 using Aplicacion.Categorias.CrearCategoria;
 using Aplicacion.Categorias.ObtenerCategorias;
@@ -87,6 +92,13 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<ActualizarProveedorCommand>, ActualizarProveedorCommandHandler>();
         services.AddScoped<ICommandHandler<CambiarEstadoProveedorCommand>, CambiarEstadoProveedorCommandHandler>();
         services.AddScoped<ICommandHandler<EliminarProveedorCommand>, EliminarProveedorCommandHandler>();
+
+        // Usuarios y autenticacion
+        services.AddScoped<ICommandHandler<IniciarSesionCommand, SesionDto>, IniciarSesionCommandHandler>();
+        services.AddScoped<ICommandHandler<CrearUsuarioCommand, Guid>, CrearUsuarioCommandHandler>();
+        services.AddScoped<ICommandHandler<ActualizarUsuarioCommand>, ActualizarUsuarioCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarUsuarioCommand>, EliminarUsuarioCommandHandler>();
+        services.AddScoped<IQueryHandler<ObtenerUsuariosQuery, IReadOnlyCollection<UsuarioDto>>, ObtenerUsuariosQueryHandler>();
 
         return services;
     }

@@ -5,6 +5,7 @@ using Aplicacion.Creditos.ObtenerCreditos;
 using Aplicacion.Creditos.RegistrarCredito;
 using Aplicacion.Creditos.RegistrarPagoCredito;
 using Dominio.Entidades.Ventas;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
@@ -12,6 +13,7 @@ namespace Api.Controllers;
 /// <summary>CU-10 Gestionar creditos y CU-11 Registrar pago de credito.</summary>
 [ApiController]
 [Route("api/creditos")]
+[Authorize]
 public sealed class CreditosController : ControllerBase
 {
     public sealed record RegistrarPagoCreditoRequest(
@@ -23,6 +25,7 @@ public sealed class CreditosController : ControllerBase
     );
 
     /// <summary>Normalmente los creditos se abren solos al registrar una venta a credito.</summary>
+    [Authorize(Roles = Roles.Administrador)]
     [HttpPost]
     public async Task<IResult> Registrar(
         RegistrarCreditoCommand command,
