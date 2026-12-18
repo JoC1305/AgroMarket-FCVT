@@ -4,6 +4,7 @@ import { useNotificacion } from '../../../../hooks/useNotificacion'
 import { RUTAS } from '../../../../constantes/rutas'
 import type { Proveedor } from '../../../../tipos/proveedor.tipos'
 import * as proveedorServicio from '../../../../servicios/proveedor.servicio'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './FormularioProveedor.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -73,8 +74,8 @@ export function FormularioProveedor() {
       await proveedorServicio.crear(datos)
       mostrarNotificacion(`"${datos.nombre}" registrado correctamente`, 'exito')
       navegar(RUTAS.proveedores)
-    } catch {
-      mostrarNotificacion('No se pudo registrar el proveedor', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo registrar el proveedor'), 'error')
     } finally {
       setGuardando(false)
     }
