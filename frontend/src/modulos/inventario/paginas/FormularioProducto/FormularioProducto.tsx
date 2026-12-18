@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type FormEvent } from 'react'
+import { useState, useEffect, useRef, useMemo, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../../hooks/useAuth'
 import { useNotificacion } from '../../../../hooks/useNotificacion'
@@ -9,14 +9,13 @@ import * as categoriaServicio from '../../../../servicios/categoria.servicio'
 import type { Categoria } from '../../../../tipos/categoria.tipos'
 import type { Producto } from '../../../../tipos/producto.tipos'
 import type { Compra, DetalleCompra } from '../../../../tipos/compra.tipos'
-import comprasRaw from '../../../../datos/compras.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './FormularioProducto.module.css'
 
 /* ------------------------------------------------------------------ */
-/*  Datos de compras en memoria (solo lectura, para sugerencias)       */
+/*  Sugerencias a partir de las compras registradas en la API          */
 /* ------------------------------------------------------------------ */
-const todasLasCompras = comprasRaw as unknown as Compra[]
-
 // Extraer todos los detalles únicos de compras (por nombreProducto)
 // para poder buscar en ellos al escribir nombre o código de barras
 interface SugerenciaCompra {
@@ -29,7 +28,7 @@ interface SugerenciaCompra {
   productoId: string | null
 }
 
-function obtenerSugerencias(): SugerenciaCompra[] {
+function obtenerSugerencias(todasLasCompras: Compra[]): SugerenciaCompra[] {
   const vistas = new Set<string>()
   const resultado: SugerenciaCompra[] = []
   for (const compra of todasLasCompras) {
@@ -51,8 +50,6 @@ function obtenerSugerencias(): SugerenciaCompra[] {
   }
   return resultado
 }
-
-const SUGERENCIAS_COMPRAS = obtenerSugerencias()
 
 /* ------------------------------------------------------------------ */
 /*  Tipos del formulario                                               */
@@ -161,6 +158,8 @@ async function validar(
 /*  Página                                                             */
 /* ------------------------------------------------------------------ */
 export function FormularioProducto() {
+  const { compras } = useColecciones(['compras'])
+  const sugerenciasCompras = useMemo(() => obtenerSugerencias(compras), [compras])
   const { id } = useParams<{ id: string }>()
   const modoEdicion = !!id
   const navegar = useNavigate()
@@ -236,12 +235,12 @@ export function FormularioProducto() {
     if (modoEdicion) return
     const q = campos.nombre.trim().toLowerCase()
     if (q.length < 2) { setSugerenciasNombre([]); setMostrarDropNombre(false); return }
-    const matches = SUGERENCIAS_COMPRAS.filter(s =>
+    const matches = sugerenciasCompras.filter(s =>
       s.nombreProducto.toLowerCase().includes(q)
     ).slice(0, 6)
     setSugerenciasNombre(matches)
     setMostrarDropNombre(matches.length > 0)
-  }, [campos.nombre, modoEdicion])
+  }, [campos.nombre, modoEdicion, sugerenciasCompras])
 
   // Autocompletar campos desde una sugerencia de compra
   function autocompletarDesdeCompra(sug: SugerenciaCompra) {
@@ -304,8 +303,8 @@ export function FormularioProducto() {
       }
 
       navegar(RUTAS.inventario)
-    } catch {
-      mostrarNotificacion('Ocurrió un error al guardar el producto', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'Ocurrió un error al guardar el producto'), 'error')
     } finally {
       setGuardando(false)
     }

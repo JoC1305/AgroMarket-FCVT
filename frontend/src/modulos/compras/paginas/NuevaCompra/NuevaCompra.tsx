@@ -8,6 +8,7 @@ import * as compraServicio from '../../../../servicios/compra.servicio'
 import * as proveedorServicio from '../../../../servicios/proveedor.servicio'
 import * as productoServicio from '../../../../servicios/producto.servicio'
 import { Icono } from '../../../../componentes/comunes/Icono/Icono'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './NuevaCompra.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -255,8 +256,8 @@ export function NuevaCompra() {
       }
 
       navegar(RUTAS.compras)
-    } catch {
-      mostrarNotificacion('No se pudo guardar la compra', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo guardar la compra'), 'error')
     } finally {
       setGuardando(false)
     }

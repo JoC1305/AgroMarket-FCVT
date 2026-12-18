@@ -12,6 +12,7 @@ import * as clienteServicio from '../../../../servicios/cliente.servicio'
 import * as ventaServicio from '../../../../servicios/venta.servicio'
 import { useCarritoVenta } from '../../hooks/useCarritoVenta'
 import { Icono } from '../../../../componentes/comunes/Icono/Icono'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './NuevaVenta.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -231,8 +232,8 @@ export function NuevaVenta() {
       setModoCliente('registrado')
       setFormCliente({ cedula: '', nombre: '', telefono: '', correo: '' })
       mostrarNotificacion(`Cliente "${nuevo.nombre}" registrado`, 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo registrar el cliente', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo registrar el cliente'), 'error')
     } finally {
       setGuardandoCliente(false)
     }
@@ -301,6 +302,8 @@ export function NuevaVenta() {
     if (esCredito && modoCliente === 'final')       e.cliente = 'Las ventas a crédito requieren un cliente registrado.'
     if (modoCliente === 'registrado' && !clienteSeleccionado)
                                                    e.cliente = 'Selecciona un cliente de la lista.'
+    if (esCredito && clienteSeleccionado?.bloqueado)
+                                                   e.cliente = 'El cliente está bloqueado y no puede comprar a crédito.'
     setErroresVenta(e)
     return Object.keys(e).length === 0
   }
@@ -345,8 +348,8 @@ export function NuevaVenta() {
         mostrarNotificacion('Venta registrada correctamente', 'exito')
       }
       navegar(RUTAS.ventas)
-    } catch {
-      mostrarNotificacion('No se pudo guardar la venta', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo guardar la venta'), 'error')
     } finally {
       setGuardando(false)
     }

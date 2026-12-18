@@ -6,10 +6,8 @@ import { RUTAS } from '../../constantes/rutas'
 import { Icono } from '../../componentes/comunes/Icono/Icono'
 import { Modal } from '../../componentes/comunes/Modal/Modal'
 
-import ventasData    from '../../datos/ventas.json'
-import comprasData   from '../../datos/compras.json'
-import creditosData  from '../../datos/creditos.json'
-import productosData from '../../datos/productos.json'
+import { useColecciones } from '../../hooks/useColecciones'
+import { EstadoCredito } from '../../tipos/credito.tipos'
 
 import estilos from './Inicio.module.css'
 
@@ -35,9 +33,6 @@ function formatearFecha(fechaIso: string) {
   }).format(new Date(fechaIso))
 }
 
-const nombreProducto = (id: string) =>
-  productosData.find(p => p.id === id)?.nombre ?? id
-
 /* ------------------------------------------------------------------ */
 /*  Tipos                                                              */
 /* ------------------------------------------------------------------ */
@@ -57,7 +52,7 @@ interface Movimiento {
 /* ------------------------------------------------------------------ */
 /*  Modal de detalle                                                   */
 /* ------------------------------------------------------------------ */
-function DetalleMovimiento({ movimiento }: { movimiento: Movimiento }) {
+function DetalleMovimiento({ movimiento, nombreProducto }: { movimiento: Movimiento; nombreProducto: (id: string) => string }) {
   const d = movimiento.datos
 
   if (movimiento.tipo === 'venta') {
@@ -96,9 +91,9 @@ function DetalleMovimiento({ movimiento }: { movimiento: Movimiento }) {
           <div className={`${estilos.filaDetalle} ${estilos.filaDetalleHead}`}>
             <span>Producto</span><span>Cant.</span><span>Precio compra</span><span>Subtotal</span>
           </div>
-          {d.detalles.map((det: { id: string; productoId: string; cantidad: number; precioCompra: number }) => (
+          {d.detalles.map((det: { id: string; productoId: string | null; nombreProducto: string; cantidad: number; precioCompra: number }) => (
             <div className={estilos.filaDetalle} key={det.id}>
-              <span>{nombreProducto(det.productoId)}</span>
+              <span>{det.productoId ? nombreProducto(det.productoId) : det.nombreProducto}</span>
               <span>{det.cantidad}</span>
               <span>{fmt.format(det.precioCompra)}</span>
               <span>{fmt.format(det.cantidad * det.precioCompra)}</span>
@@ -147,11 +142,16 @@ export function Inicio() {
   const esAdmin  = usuario?.rol === RolUsuario.Administrador
   const hoy      = new Date()
 
+  /* ---- Datos desde la API ---- */
+  const { ventas: ventasData, compras: comprasData, creditos: creditosData, productos: productosData } =
+    useColecciones(['ventas', 'compras', 'creditos', 'productos'])
+  const nombreProducto = (id: string) => productosData.find(p => p.id === id)?.nombre ?? id
+
   /* ---- Métricas ---- */
   const ventasHoy        = ventasData.filter(v => mismoDia(v.fecha, hoy))
   const ventasMes        = ventasData.filter(v => mismoMes(v.fecha, hoy))
-  const comprasMes       = comprasData.filter(c => mismoMes(c.fecha, hoy))
-  const creditosAbiertos = creditosData.filter(c => c.estado !== 'Pagado')
+  const comprasMes       = comprasData.filter(c => mismoMes(c.fecha, hoy) && c.estado !== 'Cancelado')
+  const creditosAbiertos = creditosData.filter(c => c.estado !== EstadoCredito.Pagado)
 
   const totalVentasHoy  = ventasHoy.reduce((s, v) => s + v.total, 0)
   const totalComprasMes = comprasMes.reduce((s, c) => s + c.total, 0)
@@ -178,7 +178,7 @@ export function Inicio() {
       ...creditosData.map(c => ({ id: c.id, fecha: c.fechaCreacion,  tipo: 'credito' as TipoMovimiento, monto: c.montoTotal - c.montoPagado,   datos: c })),
     ]
     return mv.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
-  }, [])
+  }, [ventasData, comprasData, creditosData])
 
   const movimientosFiltrados = useMemo(
     () => filtro === 'todos' ? movimientos : movimientos.filter(m => m.tipo === filtro),
@@ -207,7 +207,7 @@ export function Inicio() {
   /* ---- Bajo stock ---- */
   const productosBajoStock = productosData
     .filter(p => p.activo && p.stock <= p.stockMinimo)
-    .sort((a, b) => (a.stock / a.stockMinimo) - (b.stock / b.stockMinimo))
+    .sort((a, b) => (a.stock / (a.stockMinimo || 1)) - (b.stock / (b.stockMinimo || 1)))
 
   /* ---------------------------------------------------------------- */
   return (
@@ -404,7 +404,7 @@ export function Inicio() {
         onCerrar={() => setMovSeleccionado(null)}
         ancho="mediano"
       >
-        {movSeleccionado && <DetalleMovimiento movimiento={movSeleccionado} />}
+        {movSeleccionado && <DetalleMovimiento movimiento={movSeleccionado} nombreProducto={nombreProducto} />}
       </Modal>
 
     </div>

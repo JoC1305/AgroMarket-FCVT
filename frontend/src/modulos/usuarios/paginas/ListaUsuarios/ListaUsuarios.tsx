@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useNotificacion } from '../../../../hooks/useNotificacion'
 import { usePaginacion } from '../../../../hooks/usePaginacion'
@@ -9,8 +9,9 @@ import * as usuarioServicio from '../../../../servicios/usuario.servicio'
 import { Icono } from '../../../../componentes/comunes/Icono/Icono'
 import { Modal } from '../../../../componentes/comunes/Modal/Modal'
 import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacion'
-import usuariosData from '../../../../datos/usuarios.json'
-import ventasData   from '../../../../datos/ventas.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { useAuth } from '../../../../hooks/useAuth'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './ListaUsuarios.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -27,18 +28,23 @@ function iniciales(nombre: string) {
 
 type OrdenUsuario = 'nombre-asc' | 'nombre-desc'
 
-/* Ventas por usuario: conta de ventas donde usuarioId === String(usuario.id) */
-const ventasPorUsuario: Record<number, number> = {}
-;(ventasData as unknown as { usuarioId: string }[]).forEach(v => {
-  const id = parseInt(v.usuarioId)
-  if (!isNaN(id)) ventasPorUsuario[id] = (ventasPorUsuario[id] ?? 0) + 1
-})
-
 export function ListaUsuarios() {
   const navegar                 = useNavigate()
   const { mostrarNotificacion } = useNotificacion()
 
-  const [usuarios, setUsuarios] = useState<Usuario[]>(usuariosData as unknown as Usuario[])
+  const { usuario: sesion }     = useAuth()
+
+  /* ---- Datos desde la API ---- */
+  const datos = useColecciones(['usuarios', 'ventas'])
+  const [usuarios, setUsuarios] = useState<Usuario[]>([])
+  useEffect(() => setUsuarios(datos.usuarios), [datos.usuarios])
+
+  /* Ventas registradas por cada usuario */
+  const ventasPorUsuario = useMemo(() => {
+    const mapa: Record<string, number> = {}
+    datos.ventas.forEach(v => { mapa[v.usuarioId] = (mapa[v.usuarioId] ?? 0) + 1 })
+    return mapa
+  }, [datos.ventas])
 
   /* ---- Filtros ---- */
   const [busqueda, setBusqueda]   = useState('')
@@ -69,21 +75,17 @@ export function ListaUsuarios() {
   // Vendedor con más ventas del mes actual
   const vendedorTopMes = useMemo(() => {
     const hoy = new Date()
-    const ventasMes = (ventasData as unknown as { usuarioId: string; fecha: string }[])
-      .filter(v => {
-        const d = new Date(v.fecha)
-        return d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear()
-      })
-    const conteo: Record<number, number> = {}
-    ventasMes.forEach(v => {
-      const id = parseInt(v.usuarioId)
-      if (!isNaN(id)) conteo[id] = (conteo[id] ?? 0) + 1
+    const ventasMes = datos.ventas.filter(v => {
+      const d = new Date(v.fecha)
+      return d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear()
     })
+    const conteo: Record<string, number> = {}
+    ventasMes.forEach(v => { conteo[v.usuarioId] = (conteo[v.usuarioId] ?? 0) + 1 })
     const topId = Object.entries(conteo).sort(([,a],[,b]) => b - a)[0]?.[0]
     if (!topId) return null
-    const u = usuarios.find(u => u.id === parseInt(topId))
-    return u ? { usuario: u, ventas: conteo[parseInt(topId)] } : null
-  }, [usuarios])
+    const u = usuarios.find(u => u.id === topId)
+    return u ? { usuario: u, ventas: conteo[topId] } : null
+  }, [usuarios, datos.ventas])
 
   const totalUsuarios = usuarios.length
 
@@ -120,21 +122,21 @@ export function ListaUsuarios() {
       setUsuarios(prev => prev.map(u => u.id === actualizado.id ? actualizado : u))
       mostrarNotificacion('Usuario actualizado', 'exito')
       setUsuarioEditar(null)
-    } catch {
-      mostrarNotificacion('No se pudo actualizar el usuario', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo actualizar el usuario'), 'error')
     } finally {
       setGuardandoEditar(false)
     }
   }
 
   /* ---- Eliminar ---- */
-  async function eliminarUsuario(id: number) {
+  async function eliminarUsuario(id: string) {
     try {
       await usuarioServicio.eliminar(id)
       setUsuarios(prev => prev.filter(u => u.id !== id))
       mostrarNotificacion('Usuario eliminado', 'exito')
-    } catch {
-      mostrarNotificacion('No se pudo eliminar el usuario', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo eliminar el usuario'), 'error')
     } finally {
       setConfirmarElim(null)
     }
@@ -283,12 +285,14 @@ export function ListaUsuarios() {
                       onClick={() => abrirEditar(u)}>
                       <Icono nombre="editar" tamano={15} />
                     </button>
-                    <button type="button"
-                      className={`${estilos.botonAccion} ${estilos.botonEliminar}`}
-                      title="Eliminar"
-                      onClick={() => setConfirmarElim(u)}>
-                      <Icono nombre="eliminar" tamano={15} />
-                    </button>
+                    {u.id !== sesion?.id && (
+                      <button type="button"
+                        className={`${estilos.botonAccion} ${estilos.botonEliminar}`}
+                        title="Eliminar"
+                        onClick={() => setConfirmarElim(u)}>
+                        <Icono nombre="eliminar" tamano={15} />
+                      </button>
+                    )}
                   </div>
 
                 </div>

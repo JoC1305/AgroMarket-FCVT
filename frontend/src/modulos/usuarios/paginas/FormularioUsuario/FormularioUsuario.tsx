@@ -5,6 +5,7 @@ import { RUTAS } from '../../../../constantes/rutas'
 import { RolUsuario } from '../../../../constantes/roles'
 import type { Usuario } from '../../../../tipos/usuario.tipos'
 import * as usuarioServicio from '../../../../servicios/usuario.servicio'
+import { mensajeError } from '../../../../servicios/http'
 import estilos from './FormularioUsuario.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -85,8 +86,8 @@ export function FormularioUsuario() {
       await usuarioServicio.crear(datos)
       mostrarNotificacion(`Usuario "${datos.nombre}" registrado`, 'exito')
       navegar(RUTAS.usuarios)
-    } catch {
-      mostrarNotificacion('No se pudo registrar el usuario', 'error')
+    } catch (error) {
+      mostrarNotificacion(mensajeError(error, 'No se pudo registrar el usuario'), 'error')
     } finally {
       setGuardando(false)
     }
