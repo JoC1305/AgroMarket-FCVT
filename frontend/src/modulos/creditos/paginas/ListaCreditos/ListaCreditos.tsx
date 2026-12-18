@@ -99,16 +99,16 @@ export function ListaCreditos() {
     c.fechaVencimiento !== undefined && new Date(c.fechaVencimiento).getTime() <= limiteAviso
   )
 
-  const creditosPagadosMes = useMemo(() =>
-    creditos.filter(c =>
-      c.estado === EstadoCredito.Pagado &&
-      estaEnPeriodo(c.fechaCreacion, 'mes', fechaRef, fechaRef)
-    ), [creditos, fechaRef]
+  // Abonos recibidos este mes, sin importar cuándo se abrió el crédito
+  const pagosDelMes = useMemo(() =>
+    creditos.flatMap(c => (c.pagos ?? []).filter(p => estaEnPeriodo(p.fecha, 'mes', fechaRef, fechaRef))),
+    [creditos, fechaRef]
   )
+  const creditosConPagosMes = new Set(pagosDelMes.map(p => p.creditoId)).size
 
   const totalAbiertos       = creditosAbiertos.reduce((s, c) => s + (c.montoTotal - c.montoPagado), 0)
   const totalVencidos        = creditosVencidos.reduce((s, c) => s + (c.montoTotal - c.montoPagado), 0)
-  const totalPagadoMes       = creditosPagadosMes.reduce((s, c) => s + c.montoPagado, 0)
+  const totalPagadoMes       = pagosDelMes.reduce((s, p) => s + p.monto, 0)
 
   /* ---- Modal registrar pago ---- */
   const [creditoPago, setCreditoPago]     = useState<Credito | null>(null)
@@ -179,7 +179,7 @@ export function ListaCreditos() {
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoTeal}`}><Icono nombre="ventas" tamano={18} /></div>
             <span>Pagado este mes</span>
             <strong>{fmt.format(totalPagadoMes)}</strong>
-            <p>{creditosPagadosMes.length} créditos</p>
+            <p>{creditosConPagosMes} créditos</p>
           </article>
           {/* <article className={`${estilos.tarjeta} ${estilos.tarjetaSlate}`}>
             <div className={`${estilos.iconoTarjeta} ${estilos.iconoSlate}`}><Icono nombre="tendencia" tamano={18} /></div>
