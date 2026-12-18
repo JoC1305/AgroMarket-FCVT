@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
 import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
 import type { Venta } from '../../../../tipos/venta.tipos'
@@ -58,7 +58,7 @@ export function ReporteFlujoCaja({ filtro }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis dataKey="nombre" tick={{ fontSize: 11 }} />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `$${v}`} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Bar dataKey="valor" name="Monto" radius={[4, 4, 0, 0]}>
               {grafData.map((d, i) => (
                 <rect key={i} fill={d.fill} />

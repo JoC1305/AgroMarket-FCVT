@@ -58,7 +58,7 @@ export function ReporteAbonos({ filtro }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis dataKey="dia" tick={{ fontSize: 11 }} />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `$${v}`} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Bar dataKey="total" name="Abonado" fill="#0d6a55" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>

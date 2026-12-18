@@ -65,7 +65,7 @@ export function ReporteRentabilidad({ filtro }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={v => `$${v}`} />
             <YAxis type="category" dataKey="nombre" tick={{ fontSize: 9 }} width={140} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Legend />
             <Bar dataKey="ingreso" name="Ingreso" fill="#003d28" radius={[0, 4, 4, 0]} />
             <Bar dataKey="costo"   name="Costo"   fill="#ff715f" radius={[0, 4, 4, 0]} />

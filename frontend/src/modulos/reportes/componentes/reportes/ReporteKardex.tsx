@@ -82,7 +82,7 @@ export function ReporteKardex() {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis dataKey="idx" tick={{ fontSize: 10 }} label={{ value: 'Movimiento', position: 'insideBottom', offset: -2, fontSize: 10 }} />
             <YAxis tick={{ fontSize: 10 }} />
-            <Tooltip formatter={(v: number) => `${v} unidades`} />
+            <Tooltip formatter={(v) => `${v} unidades`} />
             <Line type="stepAfter" dataKey="stock" name="Stock resultante" stroke="#003d28" strokeWidth={2} dot={{ r: 3 }} />
           </LineChart>
         </ResponsiveContainer>
@@ -119,7 +119,7 @@ export function ReporteKardex() {
                       <strong className={estilos.cen}>{m.cantidad}</strong>
                       <span className={estilos.cen}>{m.stockAnterior}</span>
                       <strong className={estilos.cen}>{m.stockResultante}</strong>
-                      <span style={{ fontSize: '0.75rem' }}>{usuarioMap[m.usuarioId] ?? m.usuarioId}</span>
+                      <span style={{ fontSize: '0.75rem' }}>{m.usuarioId ? (usuarioMap[m.usuarioId] ?? m.usuarioId) : '—'}</span>
                     </div>
                   )
                 })

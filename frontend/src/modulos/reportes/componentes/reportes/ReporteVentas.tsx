@@ -38,7 +38,6 @@ export function ReporteVentas({ filtro }: Props) {
   )
 
   const totalVendido     = filtradas.reduce((s, v) => s + v.total, 0)
-  const promedioPorVenta = filtradas.length ? totalVendido / filtradas.length : 0
 
   // Datos para la gráfica de líneas: ventas agrupadas por día
   const ventasPorDia = useMemo(() => {
@@ -67,7 +66,7 @@ export function ReporteVentas({ filtro }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis dataKey="dia" tick={{ fontSize: 11 }} />
             <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `$${v}`} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Line type="monotone" dataKey="total" name="Total" stroke="#003d28" strokeWidth={2} dot={{ r: 3 }} />
           </LineChart>
         </ResponsiveContainer>

@@ -270,7 +270,7 @@ export function DashboardReportes() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
                   <XAxis dataKey="dia" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `$${v}`} />
-                  <Tooltip formatter={(v: number) => fmt.format(v)} />
+                  <Tooltip formatter={(v) => fmt.format(Number(v))} />
                   <Line type="monotone" dataKey="total" stroke="#003d28" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -282,11 +282,11 @@ export function DashboardReportes() {
                 <PieChart>
                   <Pie data={ventasPorMetodo} dataKey="value" nameKey="name"
                     cx="50%" cy="50%" outerRadius={70}
-                    label={({ percent }) => `${(percent * 100).toFixed(0)}%`} labelLine={false}
+                    label={({ percent }) => `${((percent ?? 0) * 100).toFixed(0)}%`} labelLine={false}
                   >
                     {ventasPorMetodo.map((_, i) => <Cell key={i} fill={COLORES[i % COLORES.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(v: number) => fmt.format(v)} />
+                  <Tooltip formatter={(v) => fmt.format(Number(v))} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
@@ -312,7 +312,7 @@ export function DashboardReportes() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
                   <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `$${v}`} />
-                  <Tooltip formatter={(v: number) => fmt.format(v)} />
+                  <Tooltip formatter={(v) => fmt.format(Number(v))} />
                   <Legend />
                   <Bar dataKey="ingresos" name="Ingresos" fill="#003d28" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="gastos"   name="Gastos"   fill="#ff715f" radius={[4, 4, 0, 0]} />

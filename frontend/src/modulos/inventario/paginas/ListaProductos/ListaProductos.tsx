@@ -129,7 +129,7 @@ export function ListaProductos() {
     const filas = [
       ['Nombre', 'Código de barras', 'Categoría', 'Stock', 'Stock mínimo', 'Precio compra', 'Precio venta', 'Ganancia', 'Estado'],
       ...filtrados.map(p => [
-        p.nombre, p.codigoBarras,
+        p.nombre, p.codigoBarras ?? '',
         catPorId[p.idCategoria]?.nombre ?? '',
         String(p.stock), String(p.stockMinimo),
         fmt.format(p.precioCompra), fmt.format(p.precioVenta),

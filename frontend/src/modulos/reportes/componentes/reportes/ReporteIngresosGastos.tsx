@@ -49,7 +49,7 @@ export function ReporteIngresosGastos({ filtro }: Props) {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={v => `$${v}`} />
             <YAxis type="category" dataKey="concepto" tick={{ fontSize: 10 }} width={160} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Bar dataKey="monto" name="Monto" radius={[0, 4, 4, 0]}>
               {grafData.map((d, i) => (
                 <rect key={i} fill={d.fill} />

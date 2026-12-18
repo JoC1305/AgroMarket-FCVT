@@ -78,7 +78,7 @@ export function ReporteCierreDiario() {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis dataKey="nombre" tick={{ fontSize: 10 }} />
             <YAxis tick={{ fontSize: 10 }} tickFormatter={v => `$${v}`} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Bar dataKey="valor" name="Monto" fill="#003d28" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>

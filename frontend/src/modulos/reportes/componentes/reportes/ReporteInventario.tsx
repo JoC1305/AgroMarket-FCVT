@@ -38,7 +38,7 @@ export function ReporteInventario() {
             <CartesianGrid strokeDasharray="3 3" stroke="#edf0f3" />
             <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={v => `$${v}`} />
             <YAxis type="category" dataKey="nombre" tick={{ fontSize: 10 }} width={130} />
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Bar dataKey="valor" name="Valor" fill="#003d28" radius={[0, 4, 4, 0]} />
           </BarChart>
         </ResponsiveContainer>

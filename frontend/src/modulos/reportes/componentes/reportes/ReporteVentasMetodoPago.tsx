@@ -53,7 +53,7 @@ export function ReporteVentasMetodoPago({ filtro }: Props) {
             <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100}>
               {pieData.map((_, i) => <Cell key={i} fill={COLORES[i % COLORES.length]} />)}
             </Pie>
-            <Tooltip formatter={(v: number) => fmt.format(v)} />
+            <Tooltip formatter={(v) => fmt.format(Number(v))} />
             <Legend />
           </PieChart>
         </ResponsiveContainer>
