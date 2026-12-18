@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Modal } from '../Modal/Modal'
+import { configuracionLector, crearFiltroLecturas } from './filtroLecturas'
 import estilos from './EscanerCodigo.module.css'
 
 interface EscanerCodigoProps {
@@ -32,8 +33,9 @@ export function EscanerCodigo({ abierto, onCerrar, onDetectado, validar, mensaje
 
     import('@ericblade/quagga2').then(({ default: Quagga }) => {
       if (!activo || !marcoRef.current) return
-      const alDetectar = (resultado: { codeResult?: { code?: string | null } }) => {
-        const codigo = resultado?.codeResult?.code
+      const filtrar = crearFiltroLecturas()
+      const alDetectar = (resultado: Parameters<typeof filtrar>[0]) => {
+        const codigo = filtrar(resultado)
         if (!codigo) return
         if (validarRef.current && !validarRef.current(codigo)) {
           setAviso(mensajeInvalido ?? `Código no válido (${codigo})`)
@@ -43,18 +45,7 @@ export function EscanerCodigo({ abierto, onCerrar, onDetectado, validar, mensaje
         Quagga.stop()
         onDetectadoRef.current(codigo)
       }
-      Quagga.init({
-        inputStream: {
-          type: 'LiveStream',
-          target: marcoRef.current,
-          constraints: { width: 640, height: 480, facingMode: 'environment' },
-        },
-        locate: true,
-        locator: { patchSize: 'medium', halfSample: true },
-        numOfWorkers: 0,
-        frequency: 10,
-        decoder: { readers: ['ean_reader', 'ean_8_reader', 'code_128_reader'] },
-      }, (err) => {
+      Quagga.init(configuracionLector(marcoRef.current) as Parameters<typeof Quagga.init>[0], (err) => {
         if (!activo) { Quagga.stop(); return }
         if (err) {
           console.error('Escáner:', err)
@@ -72,10 +63,12 @@ export function EscanerCodigo({ abierto, onCerrar, onDetectado, validar, mensaje
 
   return (
     <Modal abierto={abierto} titulo="Escanear código de barras" onCerrar={onCerrar} ancho="mediano">
-      <div ref={marcoRef} className={estilos.marco} aria-label="Imagen de la cámara" />
+      <div ref={marcoRef} className={estilos.marco} aria-label="Imagen de la cámara">
+        <div className={estilos.guia} aria-hidden="true" />
+      </div>
       {error
         ? <p className={estilos.error} role="alert">{error}</p>
-        : <p className={estilos.ayuda}>{aviso ?? 'Acerque el código de barras a la cámara y manténgalo quieto.'}</p>}
+        : <p className={estilos.ayuda}>{aviso ?? 'Muestre un solo código, centrado en la línea roja, y manténgalo quieto.'}</p>}
       <div className={estilos.acciones}>
         <button type="button" className={estilos.boton} onClick={onCerrar}>Cancelar</button>
       </div>

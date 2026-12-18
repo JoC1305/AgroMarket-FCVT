@@ -13,6 +13,7 @@ import * as ventaServicio from '../../../../servicios/venta.servicio'
 import { useCarritoVenta } from '../../hooks/useCarritoVenta'
 import { Icono } from '../../../../componentes/comunes/Icono/Icono'
 import { mensajeError } from '../../../../servicios/http'
+import { configuracionLector, crearFiltroLecturas } from '../../../../componentes/comunes/EscanerCodigo/filtroLecturas'
 import estilos from './NuevaVenta.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -265,37 +266,27 @@ export function NuevaVenta() {
     iniciandoEscaner.current = true
     setErrorEscaner(null)
     import('@ericblade/quagga2').then(({ default: Quagga }) => {
-      Quagga.init({
-        inputStream: {
-          type: 'LiveStream',
-          target: scannerRef.current!,
-          constraints: { width: 640, height: 480, facingMode: 'environment' },
-        },
-        // Sin el localizador la librería falla al arrancar ("Image dimensions do not comply...")
-        locate: true,
-        locator: { patchSize: 'medium', halfSample: true },
-        numOfWorkers: 0,
-        frequency: 10,
-        decoder: { readers: ['ean_reader', 'ean_8_reader', 'code_128_reader'] },
-      }, (err) => {
+      Quagga.init(configuracionLector(scannerRef.current!) as Parameters<typeof Quagga.init>[0], (err) => {
         iniciandoEscaner.current = false
         if (err) { console.error('Escáner:', err); setErrorEscaner('No se pudo acceder a la cámara. Revise que el navegador tenga permiso de cámara.'); return }
         Quagga.start()
         setEscaneando(true)
       })
 
-      // Evitar duplicados: throttle con Set de códigos ya procesados en los últimos 2s
-      const recientes = new Set<string>()
+      // Un código se acepta tras leerse igual varias veces, y una sola vez mientras siga a la vista
+      const filtrar = crearFiltroLecturas()
+      const avisados = new Map<string, number>()
+      Quagga.offDetected()
       Quagga.onDetected((result) => {
-        const codigo = result?.codeResult?.code
-        if (!codigo || recientes.has(codigo)) return
-        recientes.add(codigo)
-        setTimeout(() => recientes.delete(codigo), 2000)
+        const codigo = filtrar(result)
+        if (!codigo) return
 
         const producto = productosRef.current.find(p => p.codigoBarras === codigo)
         if (producto) {
           carritoRef.current.agregarProducto(producto)
-        } else {
+          mostrarNotificacion(`Agregado: ${producto.nombre}`, 'exito')
+        } else if (Date.now() - (avisados.get(codigo) ?? 0) > 5000) {
+          avisados.set(codigo, Date.now())
           mostrarNotificacion(`Producto no encontrado (${codigo})`, 'advertencia')
         }
       })
@@ -484,6 +475,7 @@ export function NuevaVenta() {
             className={`${estilos.scannerFrame} ${escaneando ? estilos.scannerActivo : ''}`}
             aria-label="Área de escaneo de código de barras"
           >
+            {escaneando && <div className={estilos.guia} aria-hidden="true" />}
             {!escaneando && (
               <div className={estilos.scannerPlaceholder}>
                 <Icono nombre="escanear" tamano={40} />
@@ -493,8 +485,9 @@ export function NuevaVenta() {
           </div>
 
           <p className={estilos.ayuda}>
-            Los productos escaneados se agregarán automáticamente al carrito.
-            Cuando termines, completa el método de pago y el cliente.
+            Muestre un solo código a la vez, centrado en la línea roja. Cada producto se agrega
+            una vez; para sumar otra unidad, retírelo y muéstrelo de nuevo. Cuando termine,
+            complete el método de pago y el cliente.
           </p>
         </section>
       )}
