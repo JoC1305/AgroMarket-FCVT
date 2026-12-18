@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useAuth } from '../../../../hooks/useAuth'
 import { useNotificacion } from '../../../../hooks/useNotificacion'
-import { useFiltroFecha, fechaReferenciaISO, estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
+import { useFiltroFecha, fechaReferenciaISO, estaEnPeriodo, hoyISO } from '../../../../hooks/useFiltroFecha'
 import { usePaginacion } from '../../../../hooks/usePaginacion'
 import { RolUsuario } from '../../../../constantes/roles'
 import { EstadoCredito } from '../../../../tipos/credito.tipos'
@@ -60,7 +60,7 @@ export function ListaCreditos() {
 
   /* ---- Filtro de período sobre fechaCreacion ---- */
   const { filtroEstado: filtroPeriodo, setFiltroEstado: setFiltroPeriodo, datosFiltrados: _creditosPeriodo } =
-    useFiltroFecha(creditos as unknown as Record<string, unknown>[], 'fechaCreacion', 'mes')
+    useFiltroFecha(creditos as unknown as Record<string, unknown>[], 'fechaCreacion', 'todo')
   const creditosPeriodo = _creditosPeriodo as unknown as Credito[]
 
   /* ---- Filtros adicionales ---- */
@@ -223,7 +223,7 @@ export function ListaCreditos() {
             placeholder="Nombre, cédula, correo o teléfono..."
           />
         </label>
-        <FiltroPeriodo estado={filtroPeriodo} onChange={setFiltroPeriodo} etiquetaFecha="Fecha creación" />
+        <FiltroPeriodo estado={filtroPeriodo} onChange={setFiltroPeriodo} etiquetaFecha="Fecha creación" permitirTodo />
         <label className={estilos.campoFiltro}>
           <span>Estado</span>
           <select value={estadoFiltro} onChange={e => setEstadoFiltro(e.target.value as EstadoCredito | 'todos')}>
@@ -233,6 +233,14 @@ export function ListaCreditos() {
             ))}
           </select>
         </label>
+        <button type="button" className={estilos.botonSecundario} style={{ alignSelf: 'flex-end' }}
+          onClick={() => {
+            setBusqueda('')
+            setEstadoFiltro('todos')
+            setFiltroPeriodo({ periodo: 'todo', fechaDesde: hoyISO(), fechaHasta: hoyISO() })
+          }}>
+          Limpiar filtros
+        </button>
       </div>
 
       {/* ---- Tabla ---- */}
@@ -265,9 +273,10 @@ export function ListaCreditos() {
                     <div className={estilos.celdaCliente}>
                       <strong>{cliente?.nombre ?? credito.clienteId}</strong>
                       {cliente?.cedula && <small>{cliente.cedula}</small>}
-                      {bloqueado && (
-                        <span className={estilos.etiquetaBloqueado} title="Crédito vencido — gestionar en Clientes">
-                          Bloqueado
+                      {(cliente?.bloqueado || bloqueado) && (
+                        <span className={estilos.etiquetaBloqueado}
+                          title={cliente?.bloqueado ? 'Cliente bloqueado: no puede comprar a crédito' : 'Crédito vencido: cliente atrasado en sus pagos'}>
+                          {cliente?.bloqueado ? 'Bloqueado' : 'Atrasado'}
                         </span>
                       )}
                     </div>

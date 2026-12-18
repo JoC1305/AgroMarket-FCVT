@@ -54,6 +54,9 @@ export function estaEnPeriodo(
   const ref   = fechaDesde ? new Date(`${fechaDesde}T00:00:00`) : new Date()
 
   switch (periodo) {
+    case 'todo':
+      return true
+
     case 'dia':
       return fecha.toDateString() === ref.toDateString()
 
