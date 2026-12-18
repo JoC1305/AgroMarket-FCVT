@@ -11,6 +11,7 @@ import type { Producto } from '../../../../tipos/producto.tipos'
 import type { Compra, DetalleCompra } from '../../../../tipos/compra.tipos'
 import { useColecciones } from '../../../../hooks/useColecciones'
 import { mensajeError } from '../../../../servicios/http'
+import { EscanerCodigo } from '../../../../componentes/comunes/EscanerCodigo/EscanerCodigo'
 import estilos from './FormularioProducto.module.css'
 
 /* ------------------------------------------------------------------ */
@@ -171,6 +172,7 @@ export function FormularioProducto() {
   const [cargando, setCargando]       = useState(modoEdicion)
   const [guardando, setGuardando]     = useState(false)
   const [errores, setErrores]         = useState<ErroresFormulario>({})
+  const [escanerAbierto, setEscanerAbierto] = useState(false)
 
   // Estado para sugerencias desde compras — solo por nombre
   const [sugerenciasNombre, setSugerenciasNombre] = useState<SugerenciaCompra[]>([])
@@ -354,19 +356,26 @@ export function FormularioProducto() {
               <label htmlFor="codigoBarras">
                 Código de barras (EAN-13) <span className={estilos.opcional}>(opcional)</span>
               </label>
-              <input
-                id="codigoBarras"
-                type="text"
-                inputMode="numeric"
-                maxLength={13}
-                value={campos.codigoBarras}
-                onChange={e => actualizar('codigoBarras', e.target.value.replace(/\D/g, ''))}
-                placeholder="1234567890123"
-                aria-invalid={!!errores.codigoBarras}
-                aria-describedby={errores.codigoBarras ? 'err-codigoBarras' : undefined}
-                disabled={guardando}
-                autoComplete="off"
-              />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  id="codigoBarras"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={13}
+                  value={campos.codigoBarras}
+                  onChange={e => actualizar('codigoBarras', e.target.value.replace(/\D/g, ''))}
+                  placeholder="1234567890123"
+                  aria-invalid={!!errores.codigoBarras}
+                  aria-describedby={errores.codigoBarras ? 'err-codigoBarras' : undefined}
+                  disabled={guardando}
+                  autoComplete="off"
+                  style={{ flex: 1 }}
+                />
+                <button type="button" className={estilos.botonSecundario} onClick={() => setEscanerAbierto(true)}
+                  disabled={guardando} title="Leer el código con la cámara">
+                  Escanear
+                </button>
+              </div>
               <span className={estilos.ayuda}>
                 {campos.codigoBarras
                   ? `${campos.codigoBarras.length}/13 dígitos`
@@ -376,6 +385,17 @@ export function FormularioProducto() {
                 <span id="err-codigoBarras" className={estilos.error} role="alert">{errores.codigoBarras}</span>
               )}
             </div>
+            <EscanerCodigo
+              abierto={escanerAbierto}
+              onCerrar={() => setEscanerAbierto(false)}
+              validar={codigo => /^\d{13}$/.test(codigo)}
+              mensajeInvalido="Se leyó un código que no es EAN-13 (13 números). Intente con otro código."
+              onDetectado={codigo => {
+                actualizar('codigoBarras', codigo)
+                setEscanerAbierto(false)
+                mostrarNotificacion(`Código leído: ${codigo}`, 'exito')
+              }}
+            />
 
             {/* ---- Nombre ---- */}
             <div
