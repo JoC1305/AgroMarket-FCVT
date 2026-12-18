@@ -16,7 +16,41 @@ terminó como proyecto de vinculación con la sociedad (periodo 2026-2).
 - [Node.js 20 o superior](https://nodejs.org/)
 - PostgreSQL 16 (local) **o** Docker Desktop (si se usa Aspire, que crea PostgreSQL y pgAdmin en contenedores)
 
-## Cómo ejecutar
+## Probar todo con Docker (recomendado)
+
+Con [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto, desde la raíz del repositorio:
+
+```bash
+docker compose up -d --build
+```
+
+Se levantan cuatro contenedores: PostgreSQL, la API, el frontend y uno que carga datos de prueba
+(`datos-prueba/sembrar.py`). Es un entorno aparte: no toca la base de datos ni la API publicadas.
+
+| Qué | Dirección |
+|---|---|
+| Sistema | http://localhost:8080 |
+| API | http://localhost:5005/api (estado: `/api/estado`) |
+| PostgreSQL | `localhost:5433`, base `agromarket`, usuario y clave `agromarket` |
+
+| Usuario | Correo | Contraseña |
+|---|---|---|
+| Administrador | admin@agromarket.com | `Admin123*` |
+| Vendedor | juan@agromarket.com | `Vende123*` |
+| Vendedora | ana@agromarket.com | `Vende123*` |
+| Vendedor desactivado (no puede entrar) | luis@agromarket.com | `Vende123*` |
+
+Datos de prueba: 16 productos (3 con stock bajo), 8 clientes (1 bloqueado), 4 proveedores (1 inactivo),
+unas 60 ventas repartidas en los últimos 6 meses, 5 créditos (vencidos, con abonos, por vencer y pagado),
+5 compras (entregadas, pendientes —una con un producto nuevo por código de barras— y cancelada) y gastos mensuales.
+
+```bash
+docker compose logs datos-prueba   # ver el resultado de la carga de datos
+docker compose down                # detener (los datos se conservan)
+docker compose down -v             # detener y borrar los datos; al volver a levantar se cargan de nuevo
+```
+
+## Cómo ejecutar sin Docker
 
 ### 1. Backend
 
