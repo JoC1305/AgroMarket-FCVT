@@ -2,16 +2,25 @@ using Aplicacion.Abstracciones.Eventos;
 using Aplicacion.Abstracciones.Persistencia;
 using Aplicacion.Comun.CQRS;
 using Aplicacion.Comun.Resultados;
-using Dominio.Entidades.Contabilidad;
+using Aplicacion.Ventas.Comun;
+using Dominio.Entidades.Creditos;
 using Dominio.Entidades.Inventario;
 using Dominio.Entidades.Ventas;
 
 namespace Aplicacion.Ventas.RegistrarVenta;
 
+/// <summary>
+/// Registra una venta, descuenta el stock, genera el asiento contable y,
+/// si el metodo de pago es credito, abre el credito del cliente (flujo alterno 2.1/2.2 del CU-05).
+/// </summary>
 public sealed class RegistrarVentaCommandHandler : ICommandHandler<RegistrarVentaCommand, Guid>
 {
+    public const int DiasPlazoCreditoPorDefecto = 30;
+
     private readonly IDomainEventDispatcher domainEventDispatcher;
     private readonly IRepositorioAsientoContable repositorioAsientoContable;
+    private readonly IRepositorioCliente repositorioCliente;
+    private readonly IRepositorioCredito repositorioCredito;
     private readonly IRepositorioMovimientoInventario repositorioMovimientoInventario;
     private readonly IRepositorioProducto repositorioProducto;
     private readonly IRepositorioVenta repositorioVenta;
@@ -22,6 +31,8 @@ public sealed class RegistrarVentaCommandHandler : ICommandHandler<RegistrarVent
         IRepositorioProducto repositorioProducto,
         IRepositorioMovimientoInventario repositorioMovimientoInventario,
         IRepositorioAsientoContable repositorioAsientoContable,
+        IRepositorioCliente repositorioCliente,
+        IRepositorioCredito repositorioCredito,
         IUnidadDeTrabajo unidadDeTrabajo,
         IDomainEventDispatcher domainEventDispatcher
     )
@@ -30,6 +41,8 @@ public sealed class RegistrarVentaCommandHandler : ICommandHandler<RegistrarVent
         this.repositorioProducto = repositorioProducto;
         this.repositorioMovimientoInventario = repositorioMovimientoInventario;
         this.repositorioAsientoContable = repositorioAsientoContable;
+        this.repositorioCliente = repositorioCliente;
+        this.repositorioCredito = repositorioCredito;
         this.unidadDeTrabajo = unidadDeTrabajo;
         this.domainEventDispatcher = domainEventDispatcher;
     }
@@ -41,15 +54,28 @@ public sealed class RegistrarVentaCommandHandler : ICommandHandler<RegistrarVent
             return Result<Guid>.Fallo(new Error("Venta.SinDetalles", "La venta debe tener al menos un detalle."));
         }
 
-        var cuentaDebitoId = ObtenerCuentaDebito(command);
-        if (cuentaDebitoId == Guid.Empty)
+        var esCredito = command.MetodoPago == MetodoPago.Credito;
+        if (command.ClienteId is { } clienteId && clienteId != Guid.Empty)
         {
-            return Result<Guid>.Fallo(new Error("Venta.CuentaContableRequerida", "La venta requiere una cuenta contable de debito valida."));
+            var cliente = await repositorioCliente.ObtenerPorIdAsync(clienteId, cancellationToken);
+            if (cliente is null)
+            {
+                return Result<Guid>.Fallo(new Error("Cliente.NoEncontrado", "El cliente indicado no existe."));
+            }
+
+            if (esCredito && cliente.Bloqueado)
+            {
+                return Result<Guid>.Fallo(new Error("Cliente.Bloqueado", "El cliente esta bloqueado y no puede comprar a credito."));
+            }
+        }
+        else if (esCredito)
+        {
+            return Result<Guid>.Fallo(new Error("Venta.ClienteRequerido", "Las ventas a credito requieren un cliente registrado."));
         }
 
         try
         {
-            var venta = Venta.Crear(command.UsuarioId, command.MetodoPago, command.EsCredito);
+            var venta = Venta.Crear(command.UsuarioId, command.MetodoPago, esCredito ? true : command.EsCredito, command.Fecha, command.ClienteId);
             var movimientos = new List<MovimientoInventario>();
 
             foreach (var detalle in command.Detalles)
@@ -60,20 +86,32 @@ public sealed class RegistrarVentaCommandHandler : ICommandHandler<RegistrarVent
                     return Result<Guid>.Fallo(new Error("Producto.NoEncontrado", "Uno de los productos indicados no existe."));
                 }
 
+                if (!producto.Activo)
+                {
+                    return Result<Guid>.Fallo(new Error("Producto.Inactivo", $"El producto {producto.Nombre} esta desactivado."));
+                }
+
                 producto.DisminuirStock(detalle.Cantidad);
                 venta.AgregarDetalle(detalle.ProductoId, detalle.Cantidad, detalle.PrecioUnitario);
-                movimientos.Add(MovimientoInventario.CrearSalida(detalle.ProductoId, detalle.Cantidad, $"Venta {venta.Id}"));
+                movimientos.Add(MovimientoInventario.CrearSalida(detalle.ProductoId, detalle.Cantidad, $"Venta {venta.NumeroFactura}"));
             }
 
+            venta.CambiarEstado(EstadoVenta.Completada);
             venta.RegistrarEventoVentaRegistrada();
 
-            var asiento = AsientoContable.Crear($"Registro de venta {venta.Id}");
-            asiento.AgregarDetalle(cuentaDebitoId, venta.Total, 0);
-            asiento.AgregarDetalle(command.CuentaVentasId, 0, venta.Total);
+            var asiento = ContabilidadVenta.CrearAsientoVenta(venta, command.CuentaVentasId, command.CuentaCajaBancoId, command.CuentaClientesPorCobrarId);
 
             await repositorioVenta.AgregarAsync(venta, cancellationToken);
             await repositorioMovimientoInventario.AgregarRangoAsync(movimientos, cancellationToken);
             await repositorioAsientoContable.AgregarAsync(asiento, cancellationToken);
+
+            if (esCredito)
+            {
+                var vencimiento = command.FechaVencimientoCredito ?? venta.Fecha.AddDays(DiasPlazoCreditoPorDefecto);
+                var credito = Credito.Crear(venta.Id, venta.ClienteId!.Value, venta.UsuarioId, venta.Total, vencimiento, venta.Fecha);
+                await repositorioCredito.AgregarAsync(credito, cancellationToken);
+            }
+
             await unidadDeTrabajo.GuardarCambiosAsync(cancellationToken);
 
             await domainEventDispatcher.DispatchAsync(venta.EventosDominio, cancellationToken);
@@ -89,15 +127,5 @@ public sealed class RegistrarVentaCommandHandler : ICommandHandler<RegistrarVent
         {
             return Result<Guid>.Fallo(new Error("Venta.OperacionInvalida", ex.Message));
         }
-    }
-
-    private static Guid ObtenerCuentaDebito(RegistrarVentaCommand command)
-    {
-        if (command.MetodoPago == MetodoPago.Credito)
-        {
-            return command.CuentaClientesPorCobrarId ?? Guid.Empty;
-        }
-
-        return command.CuentaCajaBancoId ?? Guid.Empty;
     }
 }

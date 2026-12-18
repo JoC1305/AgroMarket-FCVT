@@ -2,6 +2,7 @@ using Aplicacion.Categorias.CrearCategoria;
 using Aplicacion.Categorias.ObtenerCategorias;
 using Aplicacion.Comun.CQRS;
 using Aplicacion.Comun.Resultados;
+using Api.Comun;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
@@ -35,8 +36,5 @@ public sealed class CategoriasController : ControllerBase
         return result.EsExitoso ? Results.Ok(result.Valor) : CrearRespuestaError(result);
     }
 
-    private static IResult CrearRespuestaError(Result result)
-    {
-        return Results.BadRequest(new { result.Error.Codigo, result.Error.Mensaje });
-    }
+    private static IResult CrearRespuestaError(Result result) => result.ARespuestaError();
 }

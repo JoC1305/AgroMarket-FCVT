@@ -25,6 +25,9 @@ public static class DependencyInjection
         services.AddScoped<IRepositorioProveedor, RepositorioProveedor>();
         services.AddScoped<IRepositorioPedido, RepositorioPedido>();
         services.AddScoped<IRepositorioMovimientoInventario, RepositorioMovimientoInventario>();
+        services.AddScoped<IRepositorioCliente, RepositorioCliente>();
+        services.AddScoped<IRepositorioUsuario, RepositorioUsuario>();
+        services.AddScoped<IRepositorioGasto, RepositorioGasto>();
         services.AddScoped<IUnidadDeTrabajo, UnidadDeTrabajo>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
 

@@ -3,66 +3,74 @@ namespace Dominio.Entidades.Compras;
 public class Compra
 {
     public Guid Id { get; private set; }
+
     public Guid ProveedorId { get; private set; }
-    public Guid PedidoId { get; private set; }
+
+    public Guid? PedidoId { get; private set; }
+
     public DateTime Fecha { get; private set; }
+
+    public DateTime FechaEntrega { get; private set; }
+
     public decimal Total { get; private set; }
+
     public EstadoCompra Estado { get; private set; }
+
     public ICollection<DetalleCompra> Detalles { get; private set; } = new List<DetalleCompra>();
 
     private Compra()
     {
     }
 
-    private Compra(Guid proveedorId, Guid pedidoId, DateTime fecha, decimal total)
+    private Compra(Guid proveedorId, Guid? pedidoId, DateTime fecha, DateTime fechaEntrega)
     {
         if (proveedorId == Guid.Empty)
         {
             throw new ArgumentException("El proveedor es obligatorio.", nameof(proveedorId));
         }
 
-        if (pedidoId == Guid.Empty)
-        {
-            throw new ArgumentException("El pedido es obligatorio.", nameof(pedidoId));
-        }
-
-        if (total < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(total), "El total no puede ser negativo.");
-        }
-
         Id = Guid.NewGuid();
         ProveedorId = proveedorId;
-        PedidoId = pedidoId;
+        PedidoId = pedidoId == Guid.Empty ? null : pedidoId;
         Fecha = fecha == default ? DateTime.UtcNow : fecha;
-        Total = total;
-        Estado = EstadoCompra.Registrada;
+        FechaEntrega = fechaEntrega == default ? Fecha : fechaEntrega;
+        Total = 0;
+        Estado = EstadoCompra.Pendiente;
         Detalles = new List<DetalleCompra>();
     }
 
-    public static Compra Crear(Guid proveedorId, Guid pedidoId, decimal total, DateTime? fecha = null)
+    public static Compra Crear(Guid proveedorId, DateTime? fechaEntrega = null, Guid? pedidoId = null, DateTime? fecha = null)
     {
-        return new Compra(proveedorId, pedidoId, fecha ?? DateTime.UtcNow, total);
+        return new Compra(proveedorId, pedidoId, fecha ?? DateTime.UtcNow, fechaEntrega ?? default);
     }
 
-    public static Compra Crear(Guid proveedorId, Guid pedidoId, DateTime? fecha = null)
+    public void AgregarDetalle(
+        Guid? productoId,
+        int cantidad,
+        decimal precioCompra,
+        string? nombreProducto = null,
+        string? codigoBarras = null
+    )
     {
-        return new Compra(proveedorId, pedidoId, fecha ?? DateTime.UtcNow, 0);
-    }
-
-    public void AgregarDetalle(Guid productoId, int cantidad, decimal precioCompra)
-    {
-        var detalle = DetalleCompra.Crear(Id, productoId, cantidad, precioCompra);
+        var detalle = DetalleCompra.Crear(Id, productoId, cantidad, precioCompra, nombreProducto, codigoBarras);
         Detalles.Add(detalle);
         Total += detalle.Subtotal;
     }
 
-    public void Actualizar(Guid proveedorId, Guid pedidoId, IReadOnlyCollection<(Guid ProductoId, int Cantidad, decimal PrecioCompra)> detalles)
+    public void Actualizar(
+        Guid proveedorId,
+        DateTime fechaEntrega,
+        IReadOnlyCollection<(Guid? ProductoId, string? NombreProducto, string? CodigoBarras, int Cantidad, decimal PrecioCompra)> detalles
+    )
     {
-        ValidarProveedorYPedido(proveedorId, pedidoId);
-        if (Estado == EstadoCompra.Anulada)
+        if (proveedorId == Guid.Empty)
         {
-            throw new InvalidOperationException("Una compra anulada no puede modificarse.");
+            throw new ArgumentException("El proveedor es obligatorio.", nameof(proveedorId));
+        }
+
+        if (Estado != EstadoCompra.Pendiente)
+        {
+            throw new InvalidOperationException("Solo se puede modificar una compra en estado pendiente.");
         }
 
         if (detalles.Count == 0)
@@ -71,28 +79,54 @@ public class Compra
         }
 
         ProveedorId = proveedorId;
-        PedidoId = pedidoId;
+        FechaEntrega = fechaEntrega == default ? FechaEntrega : fechaEntrega;
         Detalles.Clear();
         Total = 0;
+
         foreach (var detalle in detalles)
         {
-            AgregarDetalle(detalle.ProductoId, detalle.Cantidad, detalle.PrecioCompra);
+            AgregarDetalle(detalle.ProductoId, detalle.Cantidad, detalle.PrecioCompra, detalle.NombreProducto, detalle.CodigoBarras);
+        }
+    }
+
+    /// <summary>
+    /// Cambia el estado respetando las transiciones permitidas:
+    /// Pendiente -> Entregado | Cancelado, Entregado -> Cancelado.
+    /// </summary>
+    public void CambiarEstado(EstadoCompra nuevoEstado)
+    {
+        if (!Enum.IsDefined(typeof(EstadoCompra), nuevoEstado))
+        {
+            throw new ArgumentException("El estado de compra no es valido.", nameof(nuevoEstado));
+        }
+
+        if (nuevoEstado == Estado)
+        {
+            throw new InvalidOperationException($"La compra ya se encuentra en estado {Estado}.");
+        }
+
+        var permitido = (Estado, nuevoEstado) switch
+        {
+            (EstadoCompra.Pendiente, EstadoCompra.Entregado) => true,
+            (EstadoCompra.Pendiente, EstadoCompra.Cancelado) => true,
+            (EstadoCompra.Entregado, EstadoCompra.Cancelado) => true,
+            _ => false,
+        };
+
+        if (!permitido)
+        {
+            throw new InvalidOperationException($"No se permite cambiar una compra de {Estado} a {nuevoEstado}.");
+        }
+
+        Estado = nuevoEstado;
+        if (nuevoEstado == EstadoCompra.Entregado)
+        {
+            FechaEntrega = DateTime.UtcNow;
         }
     }
 
     public void Anular()
     {
-        if (Estado == EstadoCompra.Anulada)
-        {
-            throw new InvalidOperationException("La compra ya esta anulada.");
-        }
-
-        Estado = EstadoCompra.Anulada;
-    }
-
-    private static void ValidarProveedorYPedido(Guid proveedorId, Guid pedidoId)
-    {
-        if (proveedorId == Guid.Empty) throw new ArgumentException("El proveedor es obligatorio.", nameof(proveedorId));
-        if (pedidoId == Guid.Empty) throw new ArgumentException("El pedido es obligatorio.", nameof(pedidoId));
+        CambiarEstado(EstadoCompra.Cancelado);
     }
 }

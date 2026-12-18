@@ -1,7 +1,8 @@
-using Aplicacion.Abstracciones.Eventos;
-using Aplicacion.Abstracciones.Persistencia;
+using Aplicacion.Tests.Fakes;
+using Aplicacion.Ventas.ActualizarVenta;
+using Aplicacion.Ventas.CambiarEstadoVenta;
 using Aplicacion.Ventas.RegistrarVenta;
-using Dominio.Comun;
+using Dominio.Entidades.Clientes;
 using Dominio.Entidades.Contabilidad;
 using Dominio.Entidades.Inventario;
 using Dominio.Entidades.Ventas;
@@ -11,202 +12,167 @@ namespace Aplicacion.Tests.Ventas;
 
 public sealed class RegistrarVentaCommandHandlerTests
 {
+    private readonly RepositorioVentaFake ventas = new();
+    private readonly RepositorioMovimientoInventarioFake movimientos = new();
+    private readonly RepositorioAsientoContableFake asientos = new();
+    private readonly RepositorioCreditoFake creditos = new();
+    private readonly UnidadDeTrabajoFake uow = new();
+    private readonly DomainEventDispatcherFake dispatcher = new();
+
+    private RegistrarVentaCommandHandler CrearHandler(RepositorioProductoFake productos, params Cliente[] clientes) =>
+        new(ventas, productos, movimientos, asientos, new RepositorioClienteFake(clientes), creditos, uow, dispatcher);
+
     [Fact]
     public async Task Handle_RegistraVenta_CreaMovimientoAsientoYDespachaEvento()
     {
         var producto = Producto.Crear("001", "Arroz", 1, 2, Guid.NewGuid(), stock: 10);
-        var repositorioProducto = new RepositorioProductoFake(producto);
-        var repositorioVenta = new RepositorioVentaFake();
-        var repositorioMovimiento = new RepositorioMovimientoInventarioFake();
-        var repositorioAsiento = new RepositorioAsientoContableFake();
-        var unidadDeTrabajo = new UnidadDeTrabajoFake();
-        var dispatcher = new DomainEventDispatcherFake();
-        var handler = new RegistrarVentaCommandHandler(
-            repositorioVenta,
-            repositorioProducto,
-            repositorioMovimiento,
-            repositorioAsiento,
-            unidadDeTrabajo,
-            dispatcher
-        );
+        var handler = CrearHandler(new RepositorioProductoFake(producto));
 
         var command = new RegistrarVentaCommand(
             Guid.NewGuid(),
             MetodoPago.Efectivo,
             false,
-            new[] { new DetalleRegistrarVentaCommand(producto.Id, 3, 2) },
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            null
+            new[] { new DetalleRegistrarVentaCommand(producto.Id, 3, 2) }
         );
 
         var result = await handler.Handle(command, TestContext.Current.CancellationToken);
 
         Assert.True(result.EsExitoso);
         Assert.Equal(7, producto.Stock);
-        Assert.Single(repositorioVenta.Ventas);
-        Assert.Single(repositorioMovimiento.Movimientos);
-        Assert.Single(repositorioAsiento.Asientos);
-        Assert.Equal(6, repositorioVenta.Ventas[0].Total);
-        Assert.Equal(1, unidadDeTrabajo.Guardados);
+        Assert.Single(ventas.Ventas);
+        Assert.Single(movimientos.Movimientos);
+        Assert.Single(asientos.Asientos);
+        Assert.Equal(6, ventas.Ventas[0].Total);
+        Assert.Equal(EstadoVenta.Completada, ventas.Ventas[0].Estado);
+        Assert.StartsWith("FACT-", ventas.Ventas[0].NumeroFactura);
+        Assert.Equal(1, uow.Guardados);
         Assert.Single(dispatcher.Eventos);
-        Assert.Empty(repositorioVenta.Ventas[0].EventosDominio);
+        Assert.Empty(ventas.Ventas[0].EventosDominio);
+        Assert.Empty(creditos.Creditos);
+
+        var detalleCaja = asientos.Asientos[0].Detalles.Single(d => d.Debe > 0);
+        Assert.Equal(CuentasPredeterminadas.CajaBancos, detalleCaja.CuentaContableId);
     }
 
     [Fact]
     public async Task Handle_SinStock_RetornaFalloYSinPersistir()
     {
         var producto = Producto.Crear("001", "Arroz", 1, 2, Guid.NewGuid(), stock: 1);
-        var repositorioProducto = new RepositorioProductoFake(producto);
-        var repositorioVenta = new RepositorioVentaFake();
-        var repositorioMovimiento = new RepositorioMovimientoInventarioFake();
-        var repositorioAsiento = new RepositorioAsientoContableFake();
-        var unidadDeTrabajo = new UnidadDeTrabajoFake();
-        var dispatcher = new DomainEventDispatcherFake();
-        var handler = new RegistrarVentaCommandHandler(
-            repositorioVenta,
-            repositorioProducto,
-            repositorioMovimiento,
-            repositorioAsiento,
-            unidadDeTrabajo,
-            dispatcher
-        );
+        var handler = CrearHandler(new RepositorioProductoFake(producto));
 
         var command = new RegistrarVentaCommand(
             Guid.NewGuid(),
             MetodoPago.Efectivo,
             false,
-            new[] { new DetalleRegistrarVentaCommand(producto.Id, 2, 2) },
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            null
+            new[] { new DetalleRegistrarVentaCommand(producto.Id, 2, 2) }
         );
 
         var result = await handler.Handle(command, TestContext.Current.CancellationToken);
 
         Assert.True(result.EsError);
         Assert.Equal("Venta.OperacionInvalida", result.Error.Codigo);
-        Assert.Empty(repositorioVenta.Ventas);
-        Assert.Empty(repositorioMovimiento.Movimientos);
-        Assert.Empty(repositorioAsiento.Asientos);
-        Assert.Equal(0, unidadDeTrabajo.Guardados);
+        Assert.Empty(ventas.Ventas);
+        Assert.Empty(movimientos.Movimientos);
+        Assert.Empty(asientos.Asientos);
+        Assert.Equal(0, uow.Guardados);
         Assert.Empty(dispatcher.Eventos);
     }
 
-    private sealed class RepositorioVentaFake : IRepositorioVenta
+    [Fact]
+    public async Task Handle_VentaACredito_AbreCreditoDelClienteConPlazoPorDefecto()
     {
-        public List<Venta> Ventas { get; } = new();
+        var producto = Producto.Crear("001", "Abono", 5, 8, Guid.NewGuid(), stock: 10);
+        var cliente = Cliente.Crear("1300000001", "Maria");
+        var handler = CrearHandler(new RepositorioProductoFake(producto), cliente);
 
-        public Task AgregarAsync(Venta venta, CancellationToken cancellationToken = default)
-        {
-            Ventas.Add(venta);
-            return Task.CompletedTask;
-        }
+        var command = new RegistrarVentaCommand(
+            Guid.NewGuid(),
+            MetodoPago.Credito,
+            true,
+            new[] { new DetalleRegistrarVentaCommand(producto.Id, 2, 8) },
+            ClienteId: cliente.Id
+        );
 
-        public Task<Venta?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(Ventas.FirstOrDefault(venta => venta.Id == id));
-        }
+        var result = await handler.Handle(command, TestContext.Current.CancellationToken);
 
-        public Task<IReadOnlyCollection<Venta>> ObtenerTodasAsync(Guid? usuarioId, bool incluirCanceladas, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<IReadOnlyCollection<Venta>>(Ventas);
-        }
+        Assert.True(result.EsExitoso);
+        var credito = Assert.Single(creditos.Creditos);
+        Assert.Equal(16, credito.MontoOriginal);
+        Assert.Equal(cliente.Id, credito.ClienteId);
+        Assert.Equal(ventas.Ventas[0].Fecha.AddDays(RegistrarVentaCommandHandler.DiasPlazoCreditoPorDefecto).Date, credito.FechaVencimiento.Date);
+        Assert.Equal(CuentasPredeterminadas.ClientesPorCobrar, asientos.Asientos[0].Detalles.Single(d => d.Debe > 0).CuentaContableId);
     }
 
-    private sealed class RepositorioProductoFake : IRepositorioProducto
+    [Fact]
+    public async Task Handle_VentaACreditoSinCliente_RetornaFallo()
     {
-        private readonly List<Producto> productos;
+        var producto = Producto.Crear("001", "Abono", 5, 8, Guid.NewGuid(), stock: 10);
+        var handler = CrearHandler(new RepositorioProductoFake(producto));
 
-        public RepositorioProductoFake(params Producto[] productos)
-        {
-            this.productos = productos.ToList();
-        }
+        var result = await handler.Handle(
+            new RegistrarVentaCommand(Guid.NewGuid(), MetodoPago.Credito, true, new[] { new DetalleRegistrarVentaCommand(producto.Id, 1, 8) }),
+            TestContext.Current.CancellationToken
+        );
 
-        public Task AgregarAsync(Producto producto, CancellationToken cancellationToken = default)
-        {
-            productos.Add(producto);
-            return Task.CompletedTask;
-        }
-
-        public Task<Producto?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.FirstOrDefault(producto => producto.Id == id));
-        }
-
-        public Task<IReadOnlyCollection<Producto>> ObtenerTodosAsync(CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<IReadOnlyCollection<Producto>>(productos);
-        }
-
-        public Task<Producto?> ObtenerPorCodigoBarrasAsync(string codigoBarras, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.FirstOrDefault(producto => producto.Codigo_Barras == codigoBarras));
-        }
-
-        public Task<IReadOnlyCollection<Producto>> BuscarAsync(string? codigoBarras, string? nombre, bool incluirInactivos, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<IReadOnlyCollection<Producto>>(productos);
-        }
-
-        public Task<bool> ExisteCodigoBarrasAsync(string codigoBarras, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.Any(producto => producto.Codigo_Barras == codigoBarras));
-        }
-
-        public Task<bool> ExisteOtroConCodigoBarrasAsync(string codigoBarras, Guid productoId, CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(productos.Any(producto => producto.Codigo_Barras == codigoBarras && producto.Id != productoId));
-        }
+        Assert.True(result.EsError);
+        Assert.Equal("Venta.ClienteRequerido", result.Error.Codigo);
+        Assert.Equal(10, producto.Stock);
     }
 
-    private sealed class RepositorioMovimientoInventarioFake : IRepositorioMovimientoInventario
+    [Fact]
+    public async Task Handle_ClienteBloqueado_NoPuedeComprarACredito()
     {
-        public List<MovimientoInventario> Movimientos { get; } = new();
+        var producto = Producto.Crear("001", "Abono", 5, 8, Guid.NewGuid(), stock: 10);
+        var cliente = Cliente.Crear("1300000001", "Maria");
+        cliente.Bloquear();
+        var handler = CrearHandler(new RepositorioProductoFake(producto), cliente);
 
-        public Task AgregarAsync(MovimientoInventario movimientoInventario, CancellationToken cancellationToken = default)
-        {
-            Movimientos.Add(movimientoInventario);
-            return Task.CompletedTask;
-        }
+        var result = await handler.Handle(
+            new RegistrarVentaCommand(Guid.NewGuid(), MetodoPago.Credito, true, new[] { new DetalleRegistrarVentaCommand(producto.Id, 1, 8) }, cliente.Id),
+            TestContext.Current.CancellationToken
+        );
 
-        public Task AgregarRangoAsync(IEnumerable<MovimientoInventario> movimientosInventario, CancellationToken cancellationToken = default)
-        {
-            Movimientos.AddRange(movimientosInventario);
-            return Task.CompletedTask;
-        }
+        Assert.Equal("Cliente.Bloqueado", result.Error.Codigo);
+        Assert.Empty(creditos.Creditos);
     }
 
-    private sealed class RepositorioAsientoContableFake : IRepositorioAsientoContable
+    [Fact]
+    public async Task Cancelar_VentaACreditoSinPagos_DevuelveStockYEliminaCredito()
     {
-        public List<AsientoContable> Asientos { get; } = new();
+        var producto = Producto.Crear("001", "Abono", 5, 8, Guid.NewGuid(), stock: 10);
+        var cliente = Cliente.Crear("1300000001", "Maria");
+        var repoProductos = new RepositorioProductoFake(producto);
+        var ventaId = (await CrearHandler(repoProductos, cliente).Handle(
+            new RegistrarVentaCommand(Guid.NewGuid(), MetodoPago.Credito, true, new[] { new DetalleRegistrarVentaCommand(producto.Id, 3, 8) }, cliente.Id),
+            TestContext.Current.CancellationToken)).Valor;
 
-        public Task AgregarAsync(AsientoContable asientoContable, CancellationToken cancellationToken = default)
-        {
-            Asientos.Add(asientoContable);
-            return Task.CompletedTask;
-        }
+        var cancelar = new CambiarEstadoVentaCommandHandler(ventas, repoProductos, movimientos, creditos, asientos, uow);
+        var result = await cancelar.Handle(new CambiarEstadoVentaCommand(ventaId, EstadoVenta.Cancelada), TestContext.Current.CancellationToken);
+
+        Assert.True(result.EsExitoso);
+        Assert.Equal(10, producto.Stock);
+        Assert.Empty(creditos.Creditos);
+        Assert.Equal(EstadoVenta.Cancelada, ventas.Ventas[0].Estado);
     }
 
-    private sealed class UnidadDeTrabajoFake : IUnidadDeTrabajo
+    [Fact]
+    public async Task Editar_VentaACreditoConPagos_NoSePermite()
     {
-        public int Guardados { get; private set; }
+        var producto = Producto.Crear("001", "Abono", 5, 8, Guid.NewGuid(), stock: 10);
+        var cliente = Cliente.Crear("1300000001", "Maria");
+        var repoProductos = new RepositorioProductoFake(producto);
+        var ventaId = (await CrearHandler(repoProductos, cliente).Handle(
+            new RegistrarVentaCommand(Guid.NewGuid(), MetodoPago.Credito, true, new[] { new DetalleRegistrarVentaCommand(producto.Id, 3, 8) }, cliente.Id),
+            TestContext.Current.CancellationToken)).Valor;
+        creditos.Creditos[0].RegistrarPago(5, MetodoPago.Efectivo);
 
-        public Task<int> GuardarCambiosAsync(CancellationToken cancellationToken = default)
-        {
-            Guardados++;
-            return Task.FromResult(1);
-        }
-    }
+        var editar = new ActualizarVentaCommandHandler(ventas, repoProductos, movimientos, creditos, new RepositorioClienteFake(cliente), asientos, uow);
+        var result = await editar.Handle(
+            new ActualizarVentaCommand(ventaId, MetodoPago.Credito, true, new[] { new DetalleActualizarVentaCommand(producto.Id, 1, 8) }),
+            TestContext.Current.CancellationToken
+        );
 
-    private sealed class DomainEventDispatcherFake : IDomainEventDispatcher
-    {
-        public List<IDomainEvent> Eventos { get; } = new();
-
-        public Task DispatchAsync(IReadOnlyCollection<IDomainEvent> eventos, CancellationToken cancellationToken = default)
-        {
-            Eventos.AddRange(eventos);
-            return Task.CompletedTask;
-        }
+        Assert.Equal("Venta.CreditoConPagos", result.Error.Codigo);
+        Assert.Equal(7, producto.Stock);
     }
 }

@@ -8,5 +8,5 @@ public interface IRepositorioCompra
 
     Task<Compra?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyCollection<Compra>> ObtenerTodasAsync(Guid? proveedorId, bool incluirAnuladas, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<Compra>> ObtenerTodasAsync(Guid? proveedorId, bool incluirCanceladas, CancellationToken cancellationToken = default);
 }

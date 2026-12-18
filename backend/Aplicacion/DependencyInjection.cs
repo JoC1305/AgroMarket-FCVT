@@ -1,3 +1,5 @@
+using Aplicacion.Compras.CambiarEstadoCompra;
+using Aplicacion.Ventas.ObtenerVenta;
 using Aplicacion.Categorias.CrearCategoria;
 using Aplicacion.Categorias.ObtenerCategorias;
 using Aplicacion.Comun.CQRS;
@@ -55,6 +57,10 @@ public static class DependencyInjection
         services.AddScoped<IQueryHandler<ObtenerProveedoresQuery, IReadOnlyCollection<ProveedorDto>>, ObtenerProveedoresQueryHandler>();
         services.AddScoped<ICommandHandler<CrearPedidoCommand, Guid>, CrearPedidoCommandHandler>();
         services.AddScoped<IQueryHandler<ObtenerPedidosQuery, IReadOnlyCollection<PedidoDto>>, ObtenerPedidosQueryHandler>();
+
+        // Ventas y compras
+        services.AddScoped<IQueryHandler<ObtenerVentaQuery, VentaDto>, ObtenerVentaQueryHandler>();
+        services.AddScoped<ICommandHandler<CambiarEstadoCompraCommand>, CambiarEstadoCompraCommandHandler>();
 
         return services;
     }
