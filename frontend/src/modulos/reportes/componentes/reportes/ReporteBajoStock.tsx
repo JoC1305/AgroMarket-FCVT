@@ -1,22 +1,22 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import type { Producto } from '../../../../tipos/producto.tipos'
-import productosData  from '../../../../datos/productos.json'
-import categoriasData from '../../../../datos/categorias.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
-const productos = productosData as Producto[]
-const catMap    = Object.fromEntries((categoriasData as { id: string; nombre: string }[]).map(c => [c.id, c.nombre]))
-const bajoStock = productos
-  .filter(p => p.activo && p.stock <= p.stockMinimo)
-  .sort((a, b) => (a.stock / a.stockMinimo) - (b.stock / b.stockMinimo))
-
-const grafData = bajoStock.slice(0, 8).map(p => ({
-  nombre: p.nombre.slice(0, 20),
-  actual: p.stock,
-  minimo: p.stockMinimo,
-}))
 
 export function ReporteBajoStock() {
+  const { productos: productosData, categorias: categoriasData } = useColecciones(['productos', 'categorias'])
+  const productos = productosData as Producto[]
+  const catMap    = Object.fromEntries((categoriasData as { id: string; nombre: string }[]).map(c => [c.id, c.nombre]))
+  const bajoStock = productos
+    .filter(p => p.activo && p.stock <= p.stockMinimo)
+    .sort((a, b) => (a.stock / a.stockMinimo) - (b.stock / b.stockMinimo))
+
+  const grafData = bajoStock.slice(0, 8).map(p => ({
+    nombre: p.nombre.slice(0, 20),
+    actual: p.stock,
+    minimo: p.stockMinimo,
+  }))
   return (
     <div className={estilos.reporte}>
       {/* Gráfica */}

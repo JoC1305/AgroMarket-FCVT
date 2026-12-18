@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -27,26 +27,32 @@ import { ReporteMasVendidos }      from '../../componentes/reportes/ReporteMasVe
 import { ReporteRentabilidad }     from '../../componentes/reportes/ReporteRentabilidad'
 import { ReporteCierreDiario }     from '../../componentes/reportes/ReporteCierreDiario'
 
-import ventasData    from '../../../../datos/ventas.json'
-import comprasData   from '../../../../datos/compras.json'
-import creditosData  from '../../../../datos/creditos.json'
-import productosData from '../../../../datos/productos.json'
-import gastosData    from '../../../../datos/gastos.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { useNotificacion } from '../../../../hooks/useNotificacion'
+import { hoyISO } from '../../../../hooks/useFiltroFecha'
+import { MostrarTodoContexto } from '../../../../contextos/ExportacionContexto'
+import estilosReporte from '../../componentes/reportes/Reporte.module.css'
 import estilos from './DashboardReportes.module.css'
 
 /* ------------------------------------------------------------------ */
 const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 
-const ventas    = ventasData    as unknown as Venta[]
-const creditos  = creditosData  as unknown as Credito[]
-const productos = productosData as Producto[]
-const gastos    = gastosData    as unknown as Gasto[]
-
-const fechaMaxVenta = ventas.reduce((max, v) => v.fecha > max ? v.fecha : max, ventas[0]?.fecha ?? '')
-const refDate = new Date(fechaMaxVenta)
-const esMismoMes = (iso: string) => {
+const esMismoMes = (iso: string, ref: Date) => {
   const d = new Date(iso)
-  return d.getMonth() === refDate.getMonth() && d.getFullYear() === refDate.getFullYear()
+  return d.getMonth() === ref.getMonth() && d.getFullYear() === ref.getFullYear()
+}
+
+/** Espera a que React pinte el reporte con todas sus filas antes de exportar o imprimir. */
+const esperarPintado = () => new Promise<void>(r => requestAnimationFrame(() => setTimeout(r, 50)))
+
+/** Convierte las filas visibles del reporte en CSV (separador ";" para Excel en español). */
+function filasACsv(contenedor: HTMLElement): string | null {
+  const filas = Array.from(contenedor.querySelectorAll<HTMLElement>(`.${estilosReporte.fila}`))
+  if (filas.length === 0) return null
+  const escapar = (v: string) => `"${v.replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`
+  return filas
+    .map(fila => Array.from(fila.children).map(celda => escapar(celda.textContent ?? '')).join(';'))
+    .join('\r\n')
 }
 
 const COLORES = ['#003d28', '#0d6a55', '#ff715f', '#59646f', '#9b5c05', '#2c5f91']
@@ -94,17 +100,57 @@ const titulosReporte: Record<ReporteId, string> = {
 
 /* ------------------------------------------------------------------ */
 export function DashboardReportes() {
+  const { mostrarNotificacion } = useNotificacion()
   const [reporteActivo, setReporteActivo] = useState<ReporteId | null>(null)
   const [filtroPeriodo, setFiltroPeriodo] = useState<EstadoFiltroPeriodo>({
     periodo: 'mes',
-    fechaDesde: fechaMaxVenta.slice(0, 10),
-    fechaHasta: fechaMaxVenta.slice(0, 10),
+    fechaDesde: hoyISO(),
+    fechaHasta: hoyISO(),
   })
 
+  /* ---- Datos desde la API ---- */
+  const datos = useColecciones(['ventas', 'compras', 'creditos', 'productos', 'gastos'])
+  const ventas    = datos.ventas    as Venta[]
+  const creditos  = datos.creditos  as Credito[]
+  const productos = datos.productos as Producto[]
+  const gastos    = datos.gastos    as Gasto[]
+  const compras   = useMemo(() => datos.compras.filter(c => c.estado !== 'Cancelado'), [datos.compras])
+  const refDate   = useMemo(() => new Date(), [])
+
+  /* ---- Exportar (CU-13) e imprimir (CU-14) ---- */
+  const refReporte = useRef<HTMLDivElement>(null)
+  const [mostrarTodo, setMostrarTodo] = useState(false)
+
+  async function exportarExcel() {
+    if (!reporteActivo || !refReporte.current) return
+    setMostrarTodo(true)
+    await esperarPintado()
+    const csv = filasACsv(refReporte.current)
+    setMostrarTodo(false)
+    if (!csv) {
+      mostrarNotificacion('Este reporte no tiene una tabla para exportar', 'advertencia')
+      return
+    }
+    const enlace = document.createElement('a')
+    enlace.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }))
+    enlace.download = `${titulosReporte[reporteActivo].replace(/\s+/g, '_')}_${hoyISO()}.csv`
+    enlace.click()
+    URL.revokeObjectURL(enlace.href)
+    mostrarNotificacion('Reporte exportado', 'exito')
+  }
+
+  // "PDF" usa el diálogo de impresión del navegador (opción "Guardar como PDF").
+  async function imprimir() {
+    setMostrarTodo(true)
+    await esperarPintado()
+    window.addEventListener('afterprint', () => setMostrarTodo(false), { once: true })
+    window.print()
+  }
+
   /* ---- KPIs ---- */
-  const ventasMes   = ventas.filter(v => esMismoMes(v.fecha))
-  const comprasMes  = (comprasData as unknown as { fecha: string; total: number }[]).filter(c => esMismoMes(c.fecha))
-  const gastosMes   = gastos.filter(g => esMismoMes(g.fecha))
+  const ventasMes   = ventas.filter(v => esMismoMes(v.fecha, refDate))
+  const comprasMes  = compras.filter(c => esMismoMes(c.fecha, refDate))
+  const gastosMes   = gastos.filter(g => esMismoMes(g.fecha, refDate))
 
   const totalVentasMes  = ventasMes.reduce((s, v) => s + v.total, 0)
   const totalComprasMes = comprasMes.reduce((s, c) => s + c.total, 0)
@@ -143,20 +189,20 @@ export function DashboardReportes() {
     ventasMes.forEach(v => v.detalles.forEach(d => { c[d.productoId] = (c[d.productoId] ?? 0) + d.cantidad }))
     return Object.entries(c).sort(([, a], [, b]) => b - a).slice(0, 5)
       .map(([id, cantidad]) => ({ nombre: (productos.find(p => p.id === id)?.nombre ?? id).slice(0, 20), cantidad }))
-  }, [ventasMes])
+  }, [ventasMes, productos])
 
-  const ingresosVsGastos = useMemo(() => [
-    { mes: 'Ene', ingresos: 320, gastos: 210 },
-    { mes: 'Feb', ingresos: 450, gastos: 280 },
-    { mes: 'Mar', ingresos: 380, gastos: 240 },
-    { mes: 'Abr', ingresos: 510, gastos: 310 },
-    { mes: 'May', ingresos: 420, gastos: 260 },
-    {
-      mes: new Intl.DateTimeFormat('es-EC', { month: 'short' }).format(refDate),
-      ingresos: Math.round(totalVentasMes),
-      gastos: Math.round(totalComprasMes + totalGastosMes),
-    },
-  ], [totalVentasMes, totalComprasMes, totalGastosMes])
+  // Últimos 6 meses: ingresos (ventas) frente a egresos (compras + gastos operativos)
+  const ingresosVsGastos = useMemo(() => {
+    const formatoMes = new Intl.DateTimeFormat('es-EC', { month: 'short' })
+    return Array.from({ length: 6 }, (_, i) => {
+      const mes = new Date(refDate.getFullYear(), refDate.getMonth() - (5 - i), 1)
+      const ingresos = ventas.filter(v => esMismoMes(v.fecha, mes)).reduce((s, v) => s + v.total, 0)
+      const egresos =
+        compras.filter(c => esMismoMes(c.fecha, mes)).reduce((s, c) => s + c.total, 0) +
+        gastos.filter(g => esMismoMes(g.fecha, mes)).reduce((s, g) => s + g.monto, 0)
+      return { mes: formatoMes.format(mes), ingresos: Math.round(ingresos), gastos: Math.round(egresos) }
+    })
+  }, [ventas, compras, gastos, refDate])
 
   const sinFiltroFecha: ReporteId[] = ['inventario', 'bajo-stock', 'kardex', 'cierre-diario']
 
@@ -167,13 +213,13 @@ export function DashboardReportes() {
       {/* ══ ZONA ESTÁTICA ══ */}
       <div className={estilos.zonaEstatica}>
 
-        <div className={estilos.encabezado}>
+        <div className={`${estilos.encabezado} no-imprimir`}>
           <p className={estilos.eyebrow}>Reportes</p>
           <h1>Dashboard de Reportes</h1>
         </div>
 
         {/* KPIs — 4 tarjetas exactas */}
-        <section className={estilos.grillaKpi}>
+        <section className={`${estilos.grillaKpi} no-imprimir`}>
           <article className={`${estilos.tarjetaKpi} ${estilos.kpiVerde}`}>
             <span>Ingresos del mes</span>
             <strong>{fmt.format(totalVentasMes)}</strong>
@@ -197,7 +243,7 @@ export function DashboardReportes() {
         </section>
 
         {/* Menú de reportes — scroll horizontal */}
-        <section className={estilos.menuReportes}>
+        <section className={`${estilos.menuReportes} no-imprimir`}>
           <h2>Reportes disponibles</h2>
           <div className={estilos.menuScroll}>
             {opcionesMenu.map(op => (
@@ -281,20 +327,21 @@ export function DashboardReportes() {
             <h2 className={estilos.reporteTitulo}>{titulosReporte[reporteActivo]}</h2>
 
             {!sinFiltroFecha.includes(reporteActivo) && (
-              <div className={estilos.reporteFiltro}>
+              <div className={`${estilos.reporteFiltro} no-imprimir`}>
                 <FiltroPeriodo estado={filtroPeriodo} onChange={setFiltroPeriodo} />
               </div>
             )}
 
-            <div className={estilos.reporteAcciones}>
-              <button type="button" className={estilos.botonExport} disabled>PDF</button>
-              <button type="button" className={estilos.botonExport} disabled>Excel</button>
-              <button type="button" className={estilos.botonExport} disabled>Imprimir</button>
+            <div className={`${estilos.reporteAcciones} no-imprimir`}>
+              <button type="button" className={estilos.botonExport} onClick={imprimir} title="Guardar como PDF desde el diálogo de impresión">PDF</button>
+              <button type="button" className={estilos.botonExport} onClick={exportarExcel} title="Descargar la tabla en CSV (se abre en Excel)">Excel</button>
+              <button type="button" className={estilos.botonExport} onClick={imprimir}>Imprimir</button>
               <button type="button" className={estilos.botonCerrar} onClick={() => setReporteActivo(null)} aria-label="Cerrar reporte">✕</button>
             </div>
           </div>
 
-          <div className={estilos.reporteContenido}>
+          <div className={estilos.reporteContenido} ref={refReporte}>
+            <MostrarTodoContexto.Provider value={mostrarTodo}>
             {reporteActivo === 'ventas'          && <ReporteVentas           filtro={filtroPeriodo} />}
             {reporteActivo === 'ventas-metodo'   && <ReporteVentasMetodoPago filtro={filtroPeriodo} />}
             {reporteActivo === 'creditos'        && <ReporteCreditos         filtro={filtroPeriodo} />}
@@ -307,6 +354,7 @@ export function DashboardReportes() {
             {reporteActivo === 'mas-vendidos'    && <ReporteMasVendidos      filtro={filtroPeriodo} />}
             {reporteActivo === 'rentabilidad'    && <ReporteRentabilidad     filtro={filtroPeriodo} />}
             {reporteActivo === 'cierre-diario'   && <ReporteCierreDiario />}
+            </MostrarTodoContexto.Provider>
           </div>
         </section>
         )}

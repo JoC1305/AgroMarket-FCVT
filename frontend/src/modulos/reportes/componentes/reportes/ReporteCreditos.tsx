@@ -7,15 +7,12 @@ import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/Filtro
 import type { Credito } from '../../../../tipos/credito.tipos'
 import type { Cliente } from '../../../../tipos/cliente.tipos'
 import { EstadoCredito } from '../../../../tipos/credito.tipos'
-import creditosData from '../../../../datos/creditos.json'
-import clientesData from '../../../../datos/clientes.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const fmtFecha = (iso: string) => new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso))
 
-const creditos   = creditosData as unknown as Credito[]
-const clienteMap = Object.fromEntries((clientesData as unknown as Cliente[]).map(c => [c.id, c.nombre]))
 
 const colorBadge: Record<EstadoCredito, string> = {
   [EstadoCredito.Pendiente]:   estilos.badgePendiente,
@@ -37,9 +34,12 @@ const colorBarra: Record<EstadoCredito, string> = {
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteCreditos({ filtro }: Props) {
+  const { creditos: creditosData, clientes: clientesData } = useColecciones(['creditos', 'clientes'])
+  const creditos   = creditosData as unknown as Credito[]
+  const clienteMap = Object.fromEntries((clientesData as unknown as Cliente[]).map(c => [c.id, c.nombre]))
   const filtrados = useMemo(() =>
     creditos.filter(c => estaEnPeriodo(c.fechaCreacion, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)),
-    [filtro]
+    [filtro, creditos, clienteMap]
   )
 
   const activos          = filtrados.filter(c => c.estado !== EstadoCredito.Pagado)
@@ -60,7 +60,7 @@ export function ReporteCreditos({ filtro }: Props) {
       monto: d.monto,
       color: colorBarra[estado as EstadoCredito] ?? '#59646f',
     }))
-  }, [filtrados])
+  }, [filtrados, creditos, clienteMap])
 
   const paginacion = usePaginacion(filtrados, 10)
 

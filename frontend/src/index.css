@@ -218,3 +218,25 @@ textarea {
     --ancho-sidebar: 240px; /* tablet: ancho fijo que puede ocultarse */
   }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Impresión de reportes (CU-14) y "Guardar como PDF"                 */
+/* ------------------------------------------------------------------ */
+@media print {
+  aside,
+  header,
+  .no-imprimir,
+  [aria-label="Paginación"] {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #fff !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

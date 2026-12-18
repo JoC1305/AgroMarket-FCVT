@@ -6,20 +6,20 @@ import { estaEnPeriodo } from '../../../../hooks/useFiltroFecha'
 import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/FiltroPeriodo/FiltroPeriodo'
 import type { Venta } from '../../../../tipos/venta.tipos'
 import type { Producto } from '../../../../tipos/producto.tipos'
-import ventasData    from '../../../../datos/ventas.json'
-import productosData from '../../../../datos/productos.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt     = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
-const ventas  = ventasData   as unknown as Venta[]
-const prodMap = Object.fromEntries((productosData as Producto[]).map(p => [p.id, p]))
 
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteRentabilidad({ filtro }: Props) {
+  const { ventas: ventasData, productos: productosData } = useColecciones(['ventas', 'productos'])
+  const ventas  = ventasData   as unknown as Venta[]
+  const prodMap = Object.fromEntries((productosData as Producto[]).map(p => [p.id, p]))
   const filtradas = useMemo(() =>
     ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)),
-    [filtro]
+    [filtro, ventas, prodMap]
   )
 
   const datos = useMemo(() => {
@@ -44,7 +44,7 @@ export function ReporteRentabilidad({ filtro }: Props) {
         ganancia:    a.ingreso - a.costo,
       }))
       .sort((a, b) => b.ganancia - a.ganancia)
-  }, [filtradas])
+  }, [filtradas, ventas, prodMap])
 
   const totalGanancia = datos.reduce((s, d) => s + d.ganancia, 0)
 

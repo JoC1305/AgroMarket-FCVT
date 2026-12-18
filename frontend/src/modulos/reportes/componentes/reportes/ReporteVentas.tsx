@@ -9,9 +9,7 @@ import type { EstadoFiltroPeriodo } from '../../../../componentes/comunes/Filtro
 import type { Venta } from '../../../../tipos/venta.tipos'
 import type { Cliente } from '../../../../tipos/cliente.tipos'
 import type { Usuario } from '../../../../tipos/usuario.tipos'
-import ventasData   from '../../../../datos/ventas.json'
-import clientesData from '../../../../datos/clientes.json'
-import usuariosData from '../../../../datos/usuarios.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
@@ -22,9 +20,6 @@ function formatearHora(iso: string) {
   return new Intl.DateTimeFormat('es-EC', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 }
 
-const ventas     = ventasData    as unknown as Venta[]
-const clienteMap = Object.fromEntries((clientesData as unknown as Cliente[]).map(c => [c.id, c.nombre]))
-const usuarioMap = Object.fromEntries((usuariosData as unknown as Usuario[]).map(u => [String(u.id), u.nombre]))
 const etiquetaMetodo: Record<string, string> = {
   Efectivo: 'Efectivo', Credito: 'Crédito',
   TarjetaDebito: 'Tarjeta débito', TransferenciaBancaria: 'Transferencia', Otro: 'Otro',
@@ -33,9 +28,13 @@ const etiquetaMetodo: Record<string, string> = {
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteVentas({ filtro }: Props) {
+  const { ventas: ventasData, clientes: clientesData, usuarios: usuariosData } = useColecciones(['ventas', 'clientes', 'usuarios'])
+  const ventas     = ventasData    as unknown as Venta[]
+  const clienteMap = Object.fromEntries((clientesData as unknown as Cliente[]).map(c => [c.id, c.nombre]))
+  const usuarioMap = Object.fromEntries((usuariosData as unknown as Usuario[]).map(u => [String(u.id), u.nombre]))
   const filtradas = useMemo(() =>
     ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)),
-    [filtro]
+    [filtro, ventas, clienteMap, usuarioMap]
   )
 
   const totalVendido     = filtradas.reduce((s, v) => s + v.total, 0)
@@ -54,7 +53,7 @@ export function ReporteVentas({ filtro }: Props) {
         dia: new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit' }).format(new Date(dia)),
         total,
       }))
-  }, [filtradas])
+  }, [filtradas, ventas, clienteMap, usuarioMap])
 
   const paginacion = usePaginacion(filtradas, 10)
 

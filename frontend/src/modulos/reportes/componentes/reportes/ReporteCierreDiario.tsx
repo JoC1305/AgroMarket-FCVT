@@ -6,26 +6,23 @@ import type { Venta } from '../../../../tipos/venta.tipos'
 import type { Credito } from '../../../../tipos/credito.tipos'
 import type { Gasto } from '../../../../tipos/gasto.tipos'
 import { MetodoPago } from '../../../../tipos/venta.tipos'
-import ventasData   from '../../../../datos/ventas.json'
-import creditosData from '../../../../datos/creditos.json'
-import gastosData   from '../../../../datos/gastos.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
+import { hoyISO, fechaLocalISO } from '../../../../hooks/useFiltroFecha'
 import estilos from './Reporte.module.css'
 
 const fmt     = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
-const ventas  = ventasData   as unknown as Venta[]
-const creditos = creditosData as unknown as Credito[]
-const gastos  = gastosData   as unknown as Gasto[]
 
+// Compara la fecha local (Ecuador) del registro con el día seleccionado (YYYY-MM-DD)
 function mismodia(iso: string, ref: string) {
-  return iso.slice(0, 10) === ref
+  return fechaLocalISO(new Date(iso)) === ref
 }
 
 export function ReporteCierreDiario() {
-  const maxFecha = ventas.reduce(
-    (m, v) => v.fecha > m ? v.fecha : m,
-    ventas[0]?.fecha ?? new Date().toISOString()
-  )
-  const [fecha, setFecha] = useState(maxFecha.slice(0, 10))
+  const { ventas: ventasData, creditos: creditosData, gastos: gastosData } = useColecciones(['ventas', 'creditos', 'gastos'])
+  const ventas  = ventasData   as unknown as Venta[]
+  const creditos = creditosData as unknown as Credito[]
+  const gastos  = gastosData   as unknown as Gasto[]
+  const [fecha, setFecha] = useState(hoyISO())
 
   const ventasDia     = ventas.filter(v => mismodia(v.fecha, fecha))
   const gastosDia     = gastos.filter(g => mismodia(g.fecha, fecha))
@@ -48,7 +45,7 @@ export function ReporteCierreDiario() {
       { nombre: 'Egresos',       valor: totalEgresos  },
     ].filter(m => m.valor > 0)
     return metodos
-  }, [efectivo, transferencia, credVenta, cobros, totalEgresos])
+  }, [efectivo, transferencia, credVenta, cobros, totalEgresos, ventas, creditos, gastos])
 
   const filas = [
     { tipo: 'i', label: 'Ventas en efectivo',       val: efectivo      },

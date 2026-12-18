@@ -3,17 +3,17 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { usePaginacion } from '../../../../hooks/usePaginacion'
 import { Paginacion } from '../../../../componentes/comunes/Paginacion/Paginacion'
 import type { Producto } from '../../../../tipos/producto.tipos'
-import productosData  from '../../../../datos/productos.json'
-import categoriasData from '../../../../datos/categorias.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
-const productos  = productosData  as Producto[]
-const catMap     = Object.fromEntries((categoriasData as { id: string; nombre: string }[]).map(c => [c.id, c.nombre]))
-const activosSolo = productos.filter(p => p.activo)
-const valorTotal  = activosSolo.reduce((s, p) => s + p.stock * p.precioCompra, 0)
 
 export function ReporteInventario() {
+  const { productos: productosData, categorias: categoriasData } = useColecciones(['productos', 'categorias'])
+  const productos  = productosData  as Producto[]
+  const catMap     = Object.fromEntries((categoriasData as { id: string; nombre: string }[]).map(c => [c.id, c.nombre]))
+  const activosSolo = productos.filter(p => p.activo)
+  const valorTotal  = activosSolo.reduce((s, p) => s + p.stock * p.precioCompra, 0)
   // Gráfica: valor de inventario por categoría
   const porCategoria = useMemo(() => {
     const mapa: Record<string, number> = {}
@@ -24,7 +24,7 @@ export function ReporteInventario() {
     return Object.entries(mapa)
       .sort(([, a], [, b]) => b - a)
       .map(([nombre, valor]) => ({ nombre, valor }))
-  }, [])
+  }, [productos, catMap, activosSolo, valorTotal])
 
   const paginacion = usePaginacion(activosSolo, 10)
 

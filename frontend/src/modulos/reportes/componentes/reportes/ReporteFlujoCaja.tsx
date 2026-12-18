@@ -6,24 +6,22 @@ import type { Venta } from '../../../../tipos/venta.tipos'
 import type { Gasto } from '../../../../tipos/gasto.tipos'
 import type { Credito } from '../../../../tipos/credito.tipos'
 import { MetodoPago } from '../../../../tipos/venta.tipos'
-import ventasData   from '../../../../datos/ventas.json'
-import gastosData   from '../../../../datos/gastos.json'
-import comprasData  from '../../../../datos/compras.json'
-import creditosData from '../../../../datos/creditos.json'
+import { useColecciones } from '../../../../hooks/useColecciones'
 import estilos from './Reporte.module.css'
 
 const fmt     = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
-const ventas  = ventasData   as unknown as Venta[]
-const gastos  = gastosData   as unknown as Gasto[]
-const creditos = creditosData as unknown as Credito[]
-const compras  = comprasData  as unknown as { fecha: string; total: number }[]
 
 interface Props { filtro: EstadoFiltroPeriodo }
 
 export function ReporteFlujoCaja({ filtro }: Props) {
-  const vF = useMemo(() => ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro])
-  const gF = useMemo(() => gastos.filter(g => estaEnPeriodo(g.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro])
-  const cF = useMemo(() => compras.filter(c => estaEnPeriodo(c.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro])
+  const { ventas: ventasData, gastos: gastosData, compras: comprasData, creditos: creditosData } = useColecciones(['ventas', 'gastos', 'compras', 'creditos'])
+  const ventas  = ventasData   as unknown as Venta[]
+  const gastos  = gastosData   as unknown as Gasto[]
+  const creditos = creditosData as unknown as Credito[]
+  const compras  = comprasData.filter(c => c.estado !== 'Cancelado')
+  const vF = useMemo(() => ventas.filter(v => estaEnPeriodo(v.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro, ventas, gastos, creditos, compras])
+  const gF = useMemo(() => gastos.filter(g => estaEnPeriodo(g.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro, ventas, gastos, creditos, compras])
+  const cF = useMemo(() => compras.filter(c => estaEnPeriodo(c.fecha, filtro.periodo, filtro.fechaDesde, filtro.fechaHasta)), [filtro, ventas, gastos, creditos, compras])
 
   const efectivo       = vF.filter(v => v.metodoPago === MetodoPago.Efectivo).reduce((s, v) => s + v.total, 0)
   const transferencias = vF.filter(v => v.metodoPago === MetodoPago.TransferenciaBancaria).reduce((s, v) => s + v.total, 0)
