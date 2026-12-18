@@ -6,6 +6,11 @@ using Aplicacion.Clientes.ObtenerCliente;
 using Aplicacion.Clientes.ObtenerClientes;
 using Aplicacion.Compras.CambiarEstadoCompra;
 using Aplicacion.Creditos.ObtenerCredito;
+using Aplicacion.Gastos.ActualizarGasto;
+using Aplicacion.Gastos.EliminarGasto;
+using Aplicacion.Gastos.ObtenerGastos;
+using Aplicacion.Gastos.RegistrarGasto;
+using Aplicacion.Inventario.ObtenerMovimientos;
 using Aplicacion.Proveedores.ActualizarProveedor;
 using Aplicacion.Proveedores.CambiarEstadoProveedor;
 using Aplicacion.Proveedores.EliminarProveedor;
@@ -99,6 +104,13 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<ActualizarUsuarioCommand>, ActualizarUsuarioCommandHandler>();
         services.AddScoped<ICommandHandler<EliminarUsuarioCommand>, EliminarUsuarioCommandHandler>();
         services.AddScoped<IQueryHandler<ObtenerUsuariosQuery, IReadOnlyCollection<UsuarioDto>>, ObtenerUsuariosQueryHandler>();
+
+        // Gastos e inventario (reportes)
+        services.AddScoped<ICommandHandler<RegistrarGastoCommand, Guid>, RegistrarGastoCommandHandler>();
+        services.AddScoped<ICommandHandler<ActualizarGastoCommand>, ActualizarGastoCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarGastoCommand>, EliminarGastoCommandHandler>();
+        services.AddScoped<IQueryHandler<ObtenerGastosQuery, IReadOnlyCollection<GastoDto>>, ObtenerGastosQueryHandler>();
+        services.AddScoped<IQueryHandler<ObtenerMovimientosQuery, IReadOnlyCollection<MovimientoInventarioDto>>, ObtenerMovimientosQueryHandler>();
 
         return services;
     }
