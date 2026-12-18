@@ -37,6 +37,7 @@ public sealed class ProveedoresController : ControllerBase
         return result.EsExitoso ? Results.NoContent() : result.ARespuestaError();
     }
 
+    [Authorize(Roles = Roles.Administrador)]
     [HttpPatch("{id:guid}/estado")]
     public async Task<IResult> CambiarEstado(Guid id, CambiarEstadoProveedorCommand command, ICommandHandler<CambiarEstadoProveedorCommand> handler, CancellationToken ct)
     {
