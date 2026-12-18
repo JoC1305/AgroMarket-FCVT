@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../../hooks/useAuth'
 import { useNotificacion } from '../../../../hooks/useNotificacion'
 import { RolUsuario } from '../../../../constantes/roles'
@@ -81,9 +81,13 @@ export function NuevaVenta() {
   const esVendedor               = usuario?.rol === RolUsuario.Vendedor
 
   /* ---- Modo de ingreso (solo relevante para vendedor) ---- */
+  const location = useLocation()
+  const pideEscaner = (location.state as { modo?: string } | null)?.modo === 'escaner'
   const [modoIngreso, setModoIngreso] = useState<ModoIngreso | null>(
-    esAdmin ? 'manual' : null
+    pideEscaner ? 'escaner' : esAdmin ? 'manual' : null
   )
+  // La cámara se enciende después de que el recuadro del escáner existe en pantalla
+  const [encenderCamara, setEncenderCamara] = useState(false)
 
   /* ---- Fecha/hora ---- */
   const [fechaHora, setFechaHora] = useState<string>(ahoraLocal())
@@ -251,19 +255,31 @@ export function NuevaVenta() {
     })
   }, [])
 
+  const iniciandoEscaner = useRef(false)
+  // El lector usa siempre la lista y el carrito actuales, aunque haya arrancado antes de que carguen
+  const productosRef = useRef(todosProductos)
+  const carritoRef = useRef(carrito)
+  useEffect(() => { productosRef.current = todosProductos; carritoRef.current = carrito })
   const iniciarEscaner = useCallback(() => {
-    if (!scannerRef.current) return
+    if (!scannerRef.current || iniciandoEscaner.current) return
+    iniciandoEscaner.current = true
     setErrorEscaner(null)
     import('@ericblade/quagga2').then(({ default: Quagga }) => {
       Quagga.init({
         inputStream: {
           type: 'LiveStream',
           target: scannerRef.current!,
-          constraints: { facingMode: 'environment' },
+          constraints: { width: 640, height: 480, facingMode: 'environment' },
         },
+        // Sin el localizador la librería falla al arrancar ("Image dimensions do not comply...")
+        locate: true,
+        locator: { patchSize: 'medium', halfSample: true },
+        numOfWorkers: 0,
+        frequency: 10,
         decoder: { readers: ['ean_reader', 'ean_8_reader', 'code_128_reader'] },
       }, (err) => {
-        if (err) { setErrorEscaner('No se pudo acceder a la cámara.'); return }
+        iniciandoEscaner.current = false
+        if (err) { console.error('Escáner:', err); setErrorEscaner('No se pudo acceder a la cámara. Revise que el navegador tenga permiso de cámara.'); return }
         Quagga.start()
         setEscaneando(true)
       })
@@ -276,15 +292,27 @@ export function NuevaVenta() {
         recientes.add(codigo)
         setTimeout(() => recientes.delete(codigo), 2000)
 
-        const producto = todosProductos.find(p => p.codigoBarras === codigo)
+        const producto = productosRef.current.find(p => p.codigoBarras === codigo)
         if (producto) {
-          carrito.agregarProducto(producto)
+          carritoRef.current.agregarProducto(producto)
         } else {
           mostrarNotificacion(`Producto no encontrado (${codigo})`, 'advertencia')
         }
       })
     })
   }, [todosProductos, carrito, mostrarNotificacion])
+
+  useEffect(() => {
+    if (!encenderCamara || modoIngreso !== 'escaner' || !scannerRef.current) return
+    setEncenderCamara(false)
+    iniciarEscaner()
+  }, [encenderCamara, modoIngreso, iniciarEscaner])
+
+  // El botón Escanear de la barra superior también funciona estando ya en esta pantalla
+  useEffect(() => {
+    if (pideEscaner && !modoEdicion) { setModoIngreso('escaner'); setEncenderCamara(true) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key])
 
   // Detener escáner al desmontar
   useEffect(() => {
@@ -392,7 +420,7 @@ export function NuevaVenta() {
           <button
             type="button"
             className={estilos.tarjetaModo}
-            onClick={() => { setModoIngreso('escaner'); iniciarEscaner() }}
+            onClick={() => { setModoIngreso('escaner'); setEncenderCamara(true) }}
           >
             <Icono nombre="escanear" tamano={32} />
             <strong>Escanear productos</strong>
