@@ -1,5 +1,14 @@
+using Aplicacion.Clientes.ActualizarCliente;
+using Aplicacion.Clientes.CambiarBloqueoCliente;
+using Aplicacion.Clientes.CrearCliente;
+using Aplicacion.Clientes.EliminarCliente;
+using Aplicacion.Clientes.ObtenerCliente;
+using Aplicacion.Clientes.ObtenerClientes;
 using Aplicacion.Compras.CambiarEstadoCompra;
 using Aplicacion.Creditos.ObtenerCredito;
+using Aplicacion.Proveedores.ActualizarProveedor;
+using Aplicacion.Proveedores.CambiarEstadoProveedor;
+using Aplicacion.Proveedores.EliminarProveedor;
 using Aplicacion.Ventas.ObtenerVenta;
 using Aplicacion.Categorias.CrearCategoria;
 using Aplicacion.Categorias.ObtenerCategorias;
@@ -65,6 +74,19 @@ public static class DependencyInjection
 
         // Creditos
         services.AddScoped<IQueryHandler<ObtenerCreditoQuery, CreditoDto>, ObtenerCreditoQueryHandler>();
+
+        // Clientes
+        services.AddScoped<ICommandHandler<CrearClienteCommand, Guid>, CrearClienteCommandHandler>();
+        services.AddScoped<ICommandHandler<ActualizarClienteCommand>, ActualizarClienteCommandHandler>();
+        services.AddScoped<ICommandHandler<CambiarBloqueoClienteCommand>, CambiarBloqueoClienteCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarClienteCommand>, EliminarClienteCommandHandler>();
+        services.AddScoped<IQueryHandler<ObtenerClientesQuery, IReadOnlyCollection<ClienteDto>>, ObtenerClientesQueryHandler>();
+        services.AddScoped<IQueryHandler<ObtenerClienteQuery, ClienteDto>, ObtenerClienteQueryHandler>();
+
+        // Proveedores
+        services.AddScoped<ICommandHandler<ActualizarProveedorCommand>, ActualizarProveedorCommandHandler>();
+        services.AddScoped<ICommandHandler<CambiarEstadoProveedorCommand>, CambiarEstadoProveedorCommandHandler>();
+        services.AddScoped<ICommandHandler<EliminarProveedorCommand>, EliminarProveedorCommandHandler>();
 
         return services;
     }
