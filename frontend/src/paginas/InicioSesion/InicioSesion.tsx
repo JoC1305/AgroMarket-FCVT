@@ -86,18 +86,6 @@ export function InicioSesion() {
           </button>
         </form>
 
-        {/* Credenciales de prueba visibles mientras se usa mock */}
-        <div className={estilos.usuariosPrueba} aria-label="Usuarios de prueba">
-          <div>
-            <strong>Administrador</strong>
-            <span>admin@agromarket.com / admin123</span>
-          </div>
-          <div>
-            <strong>Vendedor</strong>
-            <span>juan@agromarket.com / vendedor123</span>
-          </div>
-        </div>
-
       </section>
     </main>
   )
