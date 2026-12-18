@@ -184,7 +184,8 @@
 }
 
 
-.botonMenuActivo {
+.botonMenuActivo,
+.botonMenuActivo:hover {
   background: #003d28;
   color: white;
   border-color: #003d28;
