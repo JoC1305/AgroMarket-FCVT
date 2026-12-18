@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { RolUsuario } from '../constantes/roles'
+import { ListaGastos } from '../modulos/gastos/paginas/ListaGastos/ListaGastos'
 import { RUTAS } from '../constantes/rutas'
 
 // Layout
@@ -97,6 +98,7 @@ export function Enrutador() {
           <Route path="/usuarios/:id/editar" element={<FormularioUsuario />} />
 
           {/* Reportes: una sola ruta, todos los reportes se renderizan inline */}
+          <Route path={RUTAS.gastos}   element={<ListaGastos />} />
           <Route path={RUTAS.reportes} element={<DashboardReportes />} />
         </Route>
       </Route>

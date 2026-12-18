@@ -33,6 +33,7 @@ export const RUTAS = {
   usuariosNuevo: '/usuarios/nuevo',
   usuariosEditar: (id: string) => `/usuarios/${id}/editar`,
   // Reportes (solo admin)
+  gastos:                      '/gastos',
   reportes:                    '/reportes',
   reportesVentas:              '/reportes/ventas',
   reportesVentasMetodoPago:    '/reportes/ventas-metodo-pago',
